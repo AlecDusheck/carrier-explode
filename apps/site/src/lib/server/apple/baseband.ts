@@ -25,7 +25,7 @@ import {
 import { routedBundles, type RoutedBundles } from "@carrier-explode/db";
 import { parseBandCombos } from "@carrier-explode/decode-qualcomm";
 import { countryName, isoForMcc } from "@carrier-explode/schema";
-import { MAIN_LINE, sourceKey, type ModemKind } from "@carrier-explode/schema/types";
+import { sourceKey, type ModemKind } from "@carrier-explode/schema/types";
 import { diffValues, summariseDiff, type DiffCounts, type DiffRow } from "@carrier-explode/values";
 import { overridesFor, sharedPri } from "#lib/apple/phones.ts";
 import type { Named, Ver } from "#lib/types.ts";
@@ -39,7 +39,7 @@ import { modemViews, packagesOf, summaryKey, type ModemView } from "./modems";
 import { phoneCopies } from "./phones";
 
 const modemSummary = perRequest((id: string): Promise<ModemSummary | null> =>
-	readJson(summaryKey(id), records.modemSummary),
+	cached(`modem-summary:${summaryKey(id)}`, () => readJson(summaryKey(id), records.modemSummary)),
 );
 
 async function mustSummary(id: string): Promise<ModemSummary> {
@@ -85,7 +85,7 @@ export async function getModemPackages(build: string): Promise<BuildModems> {
 	const [release, modems, defaults] = await Promise.all([
 		mustRelease("ios", build),
 		modemViews(build),
-		shippedVersion("ios", build, DEFAULT_BUNDLE, MAIN_LINE),
+		shippedVersion(build, DEFAULT_BUNDLE),
 	]);
 	return { build, version: release.version, modems, defaultBundle: defaults?.path ?? null };
 }

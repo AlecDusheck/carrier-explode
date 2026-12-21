@@ -5,7 +5,7 @@ description: "How this site indexes what it extracts: facts written per record, 
 updated: 2026-10-06
 ---
 
-**Indexing** turns the records units write into rows of the D1 index (`carrier-explode-index`). It runs only in the extractor's index queue consumer, one message at a time, and in two parts: **facts**, written once per record, and **derivations**, computed from all the facts of a platform. Derivations come from `packages/schema`.
+*Indexing* turns the records units write into rows of the D1 index (`carrier-explode-index`). It runs only in the extractor's index queue consumer, one message at a time, and in two parts: *facts*, written once per record, and *derivations*, computed from all the facts of a platform. Derivations come from `packages/schema`.
 
 ## Messages
 
@@ -37,27 +37,27 @@ Written once per content hash or per unit:
 
 ## Timelines
 
-A source's **timeline** is one entry per distinct content on each of its **lines**, newest first. A line is where one copy of a source lives:
+A source's *timeline* is one entry per distinct content on each of its *lines*, newest first. A line is where one copy of a source lives:
 
-| Platform | Lines                                                                               | Example                                          |
-| -------- | ----------------------------------------------------------------------------------- | ------------------------------------------------ |
-| Apple    | the main line; a model's own line where the manifest gives it one (`ByProductType`) | `/ios/carriers/ATT_US/72.0`                      |
-| Pixel    | one per Pixel, by codename                                                          | `/android/carriers/tmobile_us/tokay/79000000034` |
-| Galaxy   | one per model                                                                       | `/samsung/carriers/TMB/SM-S942U/17.0013`         |
+| Platform | Lines                                                                                                                         | Example                                          |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| Apple    | the main line; a model's own line where the manifest gives it one (`ByProductType`), or for an iOS build only some phones get | `/ios/carriers/ATT_US/72.0`                      |
+| Pixel    | one per Pixel, by codename                                                                                                    | `/android/carriers/tmobile_us/tokay/79000000034` |
+| Galaxy   | one per model                                                                                                                 | `/samsung/carriers/TMB/SM-S942U/17.0013`         |
 
-An entry is named by the file's own version. When two contents share a version, the older is named by where it first appeared: `64.1@23a341` for an iOS build, `50.1@2022-04-12` for an OTA download. A source's **head** is the newest release on its default line, or its newest beta when it has no release; on Android, the newest Pixel's line.
+An entry is named by the file's own version. When two contents share a version, the older is named by where it first appeared: `64.1@23a341` for an iOS build, `50.1@2022-04-12` for an OTA download. A source's *head* is the newest release on its default line, or its newest beta when it has no release; on Android, the newest Pixel's line.
 
 ## Changes and phone states
 
-A release's **changes** are its sources against the release before it on its platform, by version: each source `added`, `removed` or `changed`, counted on every device, and linked to the entries on each side.
+A release's *changes* are its sources against the release before it on its platform, by version: each source `added`, `removed` or `changed`, counted on every device, and linked to the entries on each side. An iOS build is for some phones when an earlier or same-day build of its major version ships to more phones, none of them its own; its copies go on its phones' lines. Other builds are compared with the general build before them; a phone's build with the one before it that its phones all got.
 
-A **phone state** is what one phone reads from one carrier source for each feature, for every phone an indexed release lists:
+A *phone state* is what one phone reads from one carrier source for each feature, for every phone an indexed release lists:
 
-| Phone  | Reads                                                                                                        |
-| ------ | ------------------------------------------------------------------------------------------------------------ |
-| iPhone | the source's head, with its own [override file](/wiki/ios/bundle-selection#per-phone-overrides) as a variant |
-| Pixel  | the file the newest build carrying the source ships it, over that build's `default.pb`                       |
-| Galaxy | its own model's newest pack                                                                                  |
+| Phone  | Reads                                                                                                                                                                                              |
+| ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| iPhone | the source's head, or its own line's where a build for some phones is newer than the main line's newest, with its own [override file](/wiki/ios/bundle-selection#per-phone-overrides) as a variant |
+| Pixel  | the file the newest build carrying the source ships it, over that build's `default.pb`                                                                                                             |
+| Galaxy | its own model's newest pack                                                                                                                                                                        |
 
 A state the carrier leaves unset is read from the [defaults](/wiki/pipeline/profiles#defaults) under it, and marked so.
 
@@ -77,7 +77,7 @@ Only heads have their settings in D1; an older version is read from its profile 
 
 ## Carriers
 
-A **carrier** is one or more sources, across platforms, linked by the SIM rules they claim. A source's rules are those of its head's identity and those its platform's routing sends it. A source's best match on another platform is the source there it shares the most rules with. Two sources are linked when one is the other's only best match and the choice is mutual, or covers at least half of the choosing source's rules; a tie links nothing. Sources on one platform are never linked to each other by their rules.
+A *carrier* is one or more sources, across platforms, linked by the SIM rules they claim. A source's rules are those of its head's identity and those its platform's routing sends it. A source's best match on another platform is the source there it shares the most rules with. Two sources are linked when one is the other's only best match and the choice is mutual, or covers at least half of the choosing source's rules; a tie links nothing. Sources on one platform are never linked to each other by their rules.
 
 Two kinds of rule never link anything ([About § Names and references](/wiki/credits#names-and-references)):
 

@@ -8,9 +8,9 @@
 </script>
 
 <fieldset class="hgroup" id="configs">
-  <legend>Modem configs and containers</legend>
+  <legend>Modem Configs and Containers</legend>
   {#if bb.modemConfigs}
-    <h3>Built into the modem image (qdsp6sw.mbn)</h3>
+    <h3>Built into qdsp6sw.mbn</h3>
     <div class="hscroll">
       <table class="grid">
         <thead><tr><th>Label</th><th>Type</th><th>Version</th><th>Capability</th><th>Files</th></tr></thead>
@@ -37,7 +37,7 @@
   {#each bb.containers as c (c.member)}
     {#if c.errors?.length}<div class="banner err">{c.member}: {c.errors.length} blobs did not decode.</div>{/if}
     <details class="more">
-      <summary>What {c.member} holds ({c.fileTypes.length} blob types)</summary>
+      <summary>{c.member} Blob Types ({c.fileTypes.length})</summary>
       <div class="hscroll">
         <table class="grid">
           <thead><tr><th class="num">Type</th><th>Name</th><th class="num">Blobs</th><th class="num">Records</th><th>Holds</th></tr></thead>
@@ -59,7 +59,7 @@
 
   {#if bb.images.length}
     <details class="more">
-      <summary>MCFG images in the containers ({bb.images.length})</summary>
+      <summary>MCFG Images ({bb.images.length})</summary>
       <div class="hscroll">
         <table class="grid">
           <thead><tr><th>Blob</th><th>Type</th><th>Serves</th><th>Cfg</th><th>Version</th><th>Label</th><th class="num">Files</th></tr></thead>
@@ -83,13 +83,13 @@
 
   {#if bb.nv.length}
     <details class="more">
-      <summary>NV/EFS defaults ({bb.nv.length} sets)</summary>
+      <summary>NV/EFS Defaults ({bb.nv.length})</summary>
       {#each bb.nv as n (n.member + n.blob)}
         <details class="more">
           <summary class="mono">{n.fileTypeName} · {n.records.length} items <Variants variants={n.variants} /></summary>
           <div class="hscroll">
             <table class="grid">
-              <thead><tr><th>Item</th><th>What it is</th><th>Value</th></tr></thead>
+              <thead><tr><th>Item</th><th>Name</th><th>Value</th></tr></thead>
               <tbody>
                 {#each n.records as r, i (i)}
                   <tr>
@@ -107,7 +107,7 @@
   {/if}
 
   <details class="more">
-    <summary>Package details and members ({bb.members.length})</summary>
+    <summary>Package Details and Members ({bb.members.length})</summary>
     <div class="hscroll">
       <table class="grid">
         <tbody>

@@ -21,4 +21,4 @@ export const trainVersions = (
 export const androidRelease: ReleaseNaming<"android"> = { label: (r) => `Android ${r.version} (${r.patch})` };
 
 /** What the carrier list calls others.pb's parts that no carrier name stands for. */
-export const OTHER_RULES = "Other SIM rules";
+export const OTHER_RULES = "Other SIM Rules";

@@ -5,9 +5,9 @@ description: "Where the carrier settings on this site come from and how often ea
 updated: 2026-10-07
 ---
 
-**carrier-explode** decodes the carrier settings that ship in iPhone, Pixel and Galaxy firmware and compares them. Everything here was built on other people's work.
+*carrier-explode* decodes the carrier settings that ship in iPhone, Pixel and Galaxy firmware and compares them. Everything here was built on other people's work.
 
-**Contributors:** [Alec Dusheck](https://dusheck.com).
+*Contributors:* [Alec Dusheck](https://dusheck.com).
 
 ## Data sources
 
@@ -45,11 +45,11 @@ Firmware is read for every regional model of the Galaxy S, Z Fold, Z Flip, A5x a
 
 ### Names and references
 
-- **Device names** come from AppleDB, Google's OTA page and FUS.
-- **Modem chips.** A Galaxy's Qualcomm firmware names only its chipset; `KAANAPALI` is labelled Qualcomm X85 after [PhoneDB](https://phonedb.net/index.php?m=processor&id=1055&c=qualcomm_snapdragon_8_elite_gen_5_sm8850-1-ad_for_galaxy__kaanapali).
-- **Codes no source names** (a device, a carrier bundle, a modem family) are named weekly by a language model from a web search, which keeps the page it read the name on.
-- **Countries.** A SIM's country is its MCC's, by [ITU-T E.212](https://www.itu.int/rec/T-REC-E.212); country names are ISO 3166's, from ICU.
-- **Test SIMs.** Rules on an MCC E.212 assigns to no network (those starting 0, 1 or 8, and 999), and on 246 081, the network [3GPP TS 31.121](https://www.3gpp.org/DynaReport/31121.htm) conformance tests simulate, are shown as test networks and never link two carriers.
+- *Device names* come from AppleDB, Google's OTA page and FUS.
+- *Modem chips.* A Galaxy's Qualcomm firmware names only its chipset; `KAANAPALI` is labelled Qualcomm X85 after [PhoneDB](https://phonedb.net/index.php?m=processor&id=1055&c=qualcomm_snapdragon_8_elite_gen_5_sm8850-1-ad_for_galaxy__kaanapali).
+- *Codes no source names* (a device, a carrier bundle, a modem family) are named weekly by a language model from a web search, which keeps the page it read the name on.
+- *Countries.* A SIM's country is its MCC's, by [ITU-T E.212](https://www.itu.int/rec/T-REC-E.212); country names are ISO 3166's, from ICU.
+- *Test SIMs.* Rules on an MCC E.212 assigns to no network (those starting 0, 1 or 8, and 999), and on 246 081, the network [3GPP TS 31.121](https://www.3gpp.org/DynaReport/31121.htm) conformance tests simulate, are shown as test networks and never link two carriers.
 
 ## Prior art
 
@@ -66,9 +66,9 @@ These projects worked out how carrier files are fetched, extracted and read befo
 
 ## Images
 
-- **Phone drawings.** The iPhone and Pixel outlines are drawn for this site from shapes measured on Apple's images ([Apple's iPhone comparison](https://www.apple.com/iphone/compare/) and [Apple's iPhone identification guide](https://support.apple.com/108044)) and Google's own images. The Galaxy outline is a plain shape, not measured on any Galaxy.
-- **Version marks.** The iOS and Android release icons are drawn for this site and coloured after each release's own branding. Galaxy firmware takes its Android release's mark.
-- **File-type icons** and the site icon are drawn for this site.
+- *Phone drawings.* The iPhone and Pixel outlines are drawn for this site from shapes measured on Apple's images ([Apple's iPhone comparison](https://www.apple.com/iphone/compare/) and [Apple's iPhone identification guide](https://support.apple.com/108044)) and Google's own images. The Galaxy outline is a plain shape, not measured on any Galaxy.
+- *Version marks.* The iOS and Android release icons are drawn for this site and coloured after each release's own branding. Galaxy firmware takes its Android release's mark.
+- *File-type icons* and the site icon are drawn for this site.
 
 ## Carrier logos
 

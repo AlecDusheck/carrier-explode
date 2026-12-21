@@ -12,9 +12,9 @@ import type { JobRunner } from "../../job.ts";
 import { imsMaps } from "./ap.ts";
 
 export const galaxyAp: JobRunner = async (params, ctx) => {
-	const { infos, ...ref } = v.parse(apParamsSchema, params);
+	const { infos, fus, ...ref } = v.parse(apParamsSchema, params);
 	ctx.log(`${ref.model} ${ref.region} ${ref.build}: ${Object.keys(infos).length} sales codes`);
-	const { firmware } = await openGalaxyFirmware(ref);
+	const { firmware } = await openGalaxyFirmware(ref, fus);
 	const maps = readIms(await imsMaps(firmware, ctx.tmp));
 	return Object.fromEntries(
 		Object.entries(infos).map(([code, info]) => [code, imsOperator(decodeOmcInfo(info), maps)]),

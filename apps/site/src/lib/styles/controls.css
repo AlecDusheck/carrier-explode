@@ -19,8 +19,8 @@ a.btn:active {
 	padding: 4px 9px 2px 11px;
 }
 button.btn:disabled {
-	color: var(--shadow);
-	text-shadow: 1px 1px 0 var(--light);
+	color: var(--disabled);
+	text-shadow: 1px 1px 0 light-dark(var(--light), var(--shadow));
 }
 button.btn.on,
 a.btn[aria-current="page"] {

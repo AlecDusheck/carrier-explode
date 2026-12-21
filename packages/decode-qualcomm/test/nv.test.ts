@@ -6,6 +6,9 @@ import { defined } from "./defined.ts";
 
 const hex = hexToBytes;
 
+const label = (path: string, s: string) =>
+	annotateNv(`/nv/item_files/modem/${path}`, undefined, hex(s))?.label;
+
 describe("annotateNv", () => {
 	it("names an item and labels its value", () => {
 		expect(annotateNv("/nv/item_files/modem/mmode/voice_domain_pref", 1)).toMatchObject({
@@ -22,8 +25,6 @@ describe("annotateNv", () => {
 	});
 
 	it("reads band bitmaps, RAT orders and satellite EARFCNs out of their bytes", () => {
-		const label = (path: string, s: string) =>
-			annotateNv(`/nv/item_files/modem/${path}`, undefined, hex(s))?.label;
 		expect(
 			label("lte/rrc/cap/whitelist_ca_combos_with_ulca", "122800200080000002000000" + "00".repeat(20)),
 		).toBe("B2 B5 B12 B14 B30 B48 B66");

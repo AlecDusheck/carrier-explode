@@ -5,7 +5,7 @@ description: "How this site reads Apple's carrier files: iPhone IPSWs found thro
 updated: 2026-10-06
 ---
 
-**Apple ingest** is how this site gets Apple's [carrier bundles](/wiki/ios/carrier-bundle): from the iOS images (IPSWs) of every in-scope iPhone, one build at a time, and from the bundles Apple publishes through its [carrier bundle manifest](/wiki/ios/carrier-bundle-manifest). iPad and Apple Watch bundles come only from the manifest.
+*Apple ingest* is how this site gets Apple's [carrier bundles](/wiki/ios/carrier-bundle): from the iOS images (IPSWs) of every in-scope iPhone, one build at a time, and from the bundles Apple publishes through its [carrier bundle manifest](/wiki/ios/carrier-bundle-manifest). iPad and Apple Watch bundles come only from the manifest.
 
 ## Feeds
 
@@ -44,7 +44,7 @@ The last step runs in the Worker. For each bundle, the copies from the build's I
 - copies that are identical are stored as they are;
 - otherwise the files are merged into one bundle and packed again. Any file that differs between IPSWs fails the build, and so does any file missing from one IPSW, unless it is an override file.
 
-Each bundle is stored once in `obj/<sha256>` and normalized into its [profile](/wiki/pipeline/profiles). A bundle's **content id** (`cid`) is a SHA-256 over every file's path and SHA-256, so two archives of the same files have one content id however they were zipped. The release record names, per bundle, its hash, version, size and content id, and lists the build's modem packages with the phones each IPSW installs.
+Each bundle is stored once in `obj/<sha256>` and normalized into its [profile](/wiki/pipeline/profiles). A bundle's *content id* (`cid`) is a SHA-256 over every file's path and SHA-256, so two archives of the same files have one content id however they were zipped. The release record names, per bundle, its hash, version, size and content id, and lists the build's modem packages with the phones each IPSW installs.
 
 ## The OTA manifest
 

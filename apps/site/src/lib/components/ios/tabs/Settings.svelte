@@ -54,7 +54,7 @@
 </script>
 
 {#if picked.missing}
-  <div class="banner">No phone reads <span class="mono">{picked.missing}</span> in this version; showing {picked.row ? phoneList(picked.row.phones) : "carrier.plist alone"} instead.</div>
+  <div class="banner"><span class="mono">{picked.missing}</span> is not in this version; showing {picked.row ? phoneList(picked.row.phones) : "carrier.plist alone"}.</div>
 {/if}
 <TreeToolbar state={tree} label="filter settings">
   <!-- Without a phone's file there is nothing to narrow to. -->
@@ -84,13 +84,13 @@
       <Tree value={group} ctx={{ platform: at.ref.platform, file: "carrier.plist", cc: bundle.cc, docs: APPLE_DOCS }} state={tree} {badges} />
     </fieldset>
   {:else}
-    <p class="dimtext note">No keys in this view.</p>
+    <p class="dimtext note">No keys.</p>
   {/each}
 {/if}
 
 {#if bundle.info.locales.length && show === "all"}
   <fieldset class="hgroup" id="text">
-    <legend>Localised text ({bundle.info.locales.length} languages)</legend>
+    <legend>Localised Text ({bundle.info.locales.length})</legend>
     <LocalisedText {at} {bundle} />
   </fieldset>
 {/if}

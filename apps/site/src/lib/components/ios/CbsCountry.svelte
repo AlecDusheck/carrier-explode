@@ -44,7 +44,7 @@
   <fieldset class="hgroup">
     <legend>Alerts ({types.length})</legend>
     {#if row.switchGroupTitle}
-      <p class="dimtext note">Listed in Settings under <b>{row.switchGroupTitle}</b>.</p>
+      <p class="dimtext note">Settings › <b>{row.switchGroupTitle}</b></p>
     {/if}
     <div class="hscroll">
       <table class="grid">
@@ -91,12 +91,12 @@
     {/if}
   </fieldset>
 {:else}
-  <p class="dimtext note">This bundle configures no cell broadcast alerts.</p>
+  <p class="dimtext note">No cell broadcast alerts.</p>
 {/if}
 
 {#if rest.length}
   <fieldset class="hgroup">
-    <legend>Other alert settings</legend>
+    <legend>Other Alert Settings</legend>
     <table class="grid fit">
       <tbody>
         {#each rest as [k, v] (k)}<tr><td class="k">{k}</td><td class="mono">{v}</td></tr>{/each}

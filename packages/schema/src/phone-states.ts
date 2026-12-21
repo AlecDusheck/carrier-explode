@@ -88,13 +88,27 @@ function galaxyHeads({ source, timeline, order }: SourceHistory): Map<string, Ph
 	);
 }
 
-/** Every iPhone reads the main line's head; its override file is a variant of it. */
+/** The sort key of the newest release that shipped the source on `line`; empty when none did. */
+const newestShipped = (copies: readonly SourceCopy[], line: string): string =>
+	shippedCopies(copies)
+		.filter((c) => c.line === line)
+		.reduce((newest, c) => (c.release.sortKey > newest ? c.release.sortKey : newest), "");
+
+/**
+ * An iPhone reads its own line's head where a build newer than the main line's newest shipped it there (a build for
+ * some phones), the main line's otherwise; its override file is a variant of it.
+ */
 function appleHeads(
-	{ source, timeline, order }: SourceHistory,
+	{ source, copies, timeline, order }: SourceHistory,
 	phones: readonly string[],
 ): Map<string, PhoneHead> {
-	const at = head(source, timeline, order, MAIN_LINE);
-	return new Map(at === undefined ? [] : phones.map((p) => [p, { sha: at.sha, base: null }]));
+	const main = newestShipped(copies, MAIN_LINE);
+	return new Map(
+		phones.flatMap((p) => {
+			const at = head(source, timeline, order, newestShipped(copies, p) > main ? p : MAIN_LINE);
+			return at === undefined ? [] : [[p, { sha: at.sha, base: null }] as const];
+		}),
+	);
 }
 
 const HEADS = {

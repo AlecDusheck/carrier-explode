@@ -10,12 +10,11 @@ import { keys, putJson, readRecord } from "@carrier-explode/storage";
 import type { Env } from "../env.ts";
 import { chunks, mapLimit } from "../fan-out.ts";
 import { devicesSynced } from "../queues.ts";
-import type { Scope } from "../scope.ts";
 import { heldReleases } from "../store.ts";
 import type { Steps } from "../unit.ts";
 import { androidMajor, openGalaxyFirmware } from "./firmware.ts";
-import { FUS_INFORM, FusRefusal } from "./fus.ts";
-import { galaxyPhones, SUPPORTED_DEVICES, type GalaxyPhone } from "./phones.ts";
+import { fusInform, FusRefusal } from "./fus.ts";
+import { galaxyPhones, type GalaxyPhone } from "./phones.ts";
 import {
 	candidates,
 	firmwareAnswerSchema,
@@ -43,22 +42,21 @@ import {
 	type ModelProbes,
 } from "./sales-codes.ts";
 
-async function fetchPhones(scope: Scope["samsung"]): Promise<GalaxyPhone[]> {
+async function fetchPhones(env: Env): Promise<GalaxyPhone[]> {
 	const csv = new TextDecoder("utf-16le").decode(
-		await (await fetchWithRetry(SUPPORTED_DEVICES)).arrayBuffer(),
+		await (await fetchWithRetry(env.ENDPOINTS.playDevices)).arrayBuffer(),
 	);
-	return galaxyPhones(csv, scope);
+	return galaxyPhones(csv, env.SCOPE.samsung);
 }
 
-/** Samsung's own list of a model's builds on a region: the latest and those it upgrades from. Its CDN serves it to phones only. */
-const versionXml = (model: string, region: string): string =>
-	`https://fota-cloud-dn.ospserver.net/firmware/${region}/${model}/version.xml`;
-
-/** A model's builds on a region; none where Samsung has not released it (403). */
-async function fetchVersions(model: string, region: string): Promise<string[]> {
+/**
+ * A model's builds on a region, from Samsung's own list (the latest and those it upgrades from), which its CDN serves
+ * to phones only; none where Samsung has not released it (403).
+ */
+async function fetchVersions(env: Env, model: string, region: string): Promise<string[]> {
 	try {
 		const xml = await (
-			await fetchWithRetry(versionXml(model, region), {
+			await fetchWithRetry(`${env.ENDPOINTS.galaxyVersions}${region}/${model}/version.xml`, {
 				headers: { "user-agent": "Dalvik/2.1.0 (Linux; U; Android 16)" },
 			})
 		).text();
@@ -75,7 +73,7 @@ async function fetchVersions(model: string, region: string): Promise<string[]> {
  */
 async function askFus(env: Env, fw: Candidate, today: string): Promise<ReadFirmware | null> {
 	try {
-		const { firmware, released, displayName } = await openGalaxyFirmware(fw);
+		const { firmware, released, displayName } = await openGalaxyFirmware(fw, env.ENDPOINTS.fus);
 		const facts: FirmwareFacts = {
 			major: androidMajor(firmware),
 			released,
@@ -128,7 +126,7 @@ async function listPhone(
 	const listed: ListedFirmware[] = [];
 	for (const region of salesCodesToAsk(salesCodes, before.answers, today)) {
 		if (!mayLaunchSince(probes, releasedSince)) break;
-		const versions = await fetchVersions(phone.model, region);
+		const versions = await fetchVersions(env, phone.model, region);
 		const builds = versions.flatMap((v) => v.split("/")[1] ?? []);
 		const newest = builds[0];
 		probes.answers[region] = newest === undefined ? { refused: today } : { package: packageOf(newest) };
@@ -148,7 +146,7 @@ async function openPhones(
 	const scope = env.SCOPE.samsung;
 	const phones = await mapLimit(
 		"Galaxy models",
-		await fetchPhones(scope),
+		await fetchPhones(env),
 		env.FEED_CONCURRENCY.galaxyReads,
 		async (phone) => ({
 			phone,
@@ -222,7 +220,7 @@ export async function checkGalaxy(env: Env, today: string, steps: Steps): Promis
 		const { records, names } = galaxyDevices(read);
 		const db = indexDb(env.DB);
 		await devicesSynced(env, "samsung", {
-			names: await syncLabels(db, "device", "name", names, FUS_INFORM),
+			names: await syncLabels(db, "device", "name", names, fusInform(env.ENDPOINTS.fus)),
 			devices: await syncDevices(db, records),
 		});
 		return records.length;

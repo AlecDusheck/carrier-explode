@@ -16,14 +16,18 @@ import {
 	boardRadiosOf,
 	configRadiosOf,
 	missingProfiles,
-	neighbours,
+	isNewestRelease,
+	previousOf,
 	newestReleaseDevices,
 	putOtaFile,
 	putProfiles,
 	putRelease,
 	putBaseRows,
 	putSource,
+	releaseCopyLines,
+	releaseDevices,
 	releasedDevices,
+	relineRelease,
 	releaseIds,
 	selectedBy,
 	setHas5g,
@@ -51,6 +55,7 @@ import {
 	head,
 	headRows,
 	identityChanged,
+	iosBuildLines,
 	lastChanged,
 	layeredRadio,
 	linkCarriers,
@@ -101,7 +106,8 @@ import {
 	otaFacts,
 	partDevice,
 	readRelease,
-	releaseFacts,
+	deviceReleaseFacts,
+	iosReleaseFacts,
 	withPart,
 	type NormRef,
 	type OtaFacts,
@@ -384,22 +390,21 @@ async function judgeRadios(reads: Reads, release: Release, facts: ReleaseFacts):
 	return written.some(Boolean);
 }
 
-/** A release's changes, and those of the release after it, which a backfilled release now precedes. */
+/** A release's changes against the release before it. */
 async function deriveChanges(reads: Reads, platform: ReleasePlatform, id: string): Promise<boolean> {
 	const { db } = reads.ctx;
 	const order = await reads.order(platform);
-	const { previous, next } = await neighbours(db, platform, id);
-	const now = await shippedIn(db, platform, id);
-	const own = await syncChanges(
+	const previous = await previousOf(db, platform, id);
+	return syncChanges(
 		db,
 		platform,
 		id,
-		releaseChanges(previous === null ? null : await shippedIn(db, platform, previous), now, order),
+		releaseChanges(
+			previous === null ? null : await shippedIn(db, platform, previous),
+			await shippedIn(db, platform, id),
+			order,
+		),
 	);
-	const after =
-		next !== null &&
-		(await syncChanges(db, platform, next, releaseChanges(now, await shippedIn(db, platform, next), order)));
-	return own || after;
 }
 
 async function link(db: IndexDb): Promise<boolean> {
@@ -445,15 +450,29 @@ async function indexDerive(
 const familyPlatforms = (platform: ReleasePlatform): Platform[] =>
 	PLATFORMS.filter((p) => linePlatform(p) === platform);
 
+/** Each iOS build's copies moved to the lines the platform's builds now place it on: a build indexed later can change them. */
+async function relineIosBuilds(db: IndexDb): Promise<boolean> {
+	const [builds, held] = await Promise.all([releaseDevices(db, "ios"), releaseCopyLines(db, "ios")]);
+	let moved = false;
+	for (const build of builds) {
+		const lines = iosBuildLines(build, builds);
+		const on = held.get(build.id) ?? [];
+		if (on.length > 0 && (on.length !== lines.length || on.some((l) => !lines.includes(l))))
+			moved = (await relineRelease(db, build.id, lines)).length > 0 || moved;
+	}
+	return moved;
+}
+
 /** A platform derived again, every source and change of it: what its facts and devices (their order moves heads, their boards phone states) say now. */
 async function indexRederive(reads: Reads, platform: ReleasePlatform): Promise<Indexed> {
 	const { db } = reads.ctx;
+	const moved = platform === "ios" && (await relineIosBuilds(db));
 	const [sources, ids] = await Promise.all([
 		sourceKeys(db, familyPlatforms(platform)),
 		releaseIds(db, platform),
 	]);
 	return {
-		wrote: false,
+		wrote: moved,
 		next: { kind: "derive", sources, changes: ids.map((id) => ({ platform, id })) },
 	};
 }
@@ -470,7 +489,7 @@ async function routePixels(
 	if (
 		release.platform !== "android" ||
 		buildDevices[0] !== release.devices[0] ||
-		(await neighbours(ctx.db, "android", release.id)).next !== null
+		!(await isNewestRelease(ctx.db, "android", release.id))
 	)
 		return [];
 	return syncRoutes(
@@ -487,7 +506,10 @@ async function releaseRows(reads: Reads, key: ReleaseKey): Promise<FactsWritten>
 	const { db, bucket } = reads.ctx;
 	const release = await readRelease(bucket, key);
 	const order = await reads.order(key.platform);
-	const facts = releaseFacts(release, order);
+	const facts =
+		release.platform === "ios"
+			? iosReleaseFacts(release, order, await releaseDevices(db, "ios"))
+			: deviceReleaseFacts(release, order);
 	const profiles = await putNew(reads.ctx, facts.norm);
 	if (!profiles.done) return profiles;
 	const touched = await syncCopies(db, facts.holding);

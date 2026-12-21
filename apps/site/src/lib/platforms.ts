@@ -1,6 +1,5 @@
 /** How each platform, the device its settings are for, and its sources are named and pictured on a page. */
 
-import { RARITY } from "@carrier-explode/schema";
 import type { DecoderFamily, Platform } from "@carrier-explode/schema/types";
 
 export const PLATFORM_NAMES = {
@@ -21,10 +20,10 @@ export const PLATFORM_DEVICES = {
 
 /** How a device's own line reads beside its platform's main line: an Apple model's line is an old iPhone's OTA bundle, which the main line has replaced. */
 export const DEVICE_LINE_LABELS = {
-	apple: (name: string) => `${name} (Legacy)`,
+	apple: (name: string, imaged: boolean) => `${name} (${imaged ? "Special Build" : "Legacy"})`,
 	android: (name: string) => name,
 	samsung: (name: string) => name,
-} as const satisfies Record<DecoderFamily, (name: string) => string>;
+} as const satisfies Record<DecoderFamily, (name: string, imaged: boolean) => string>;
 
 /** Each platform's device as a plain outline in static/phones. */
 export const PLATFORM_DRAWINGS = {
@@ -88,24 +87,9 @@ export const VERSION_MARKS = {
 	samsung: androidMark,
 } as const satisfies Record<Platform, (version: string | undefined) => string>;
 
-/** What a family calls one of its sources, and the file a source's settings are read from. */
+/** What a family calls one of its sources. */
 export const SOURCE_NOUNS = {
-	apple: { one: "bundle", many: "bundles", settings: "carrier.plist" },
-	android: { one: "source", many: "sources", settings: "CarrierConfig" },
-	samsung: { one: "pack", many: "packs", settings: "customer.xml" },
-} as const satisfies Record<
-	DecoderFamily,
-	{ readonly one: string; readonly many: string; readonly settings: string }
->;
-
-/** The rare-settings section's heading and note: rare, not unique, as up to RARITY.maxSharers other sources may share a row. */
-export function rareSection(
-	family: DecoderFamily,
-	rows: number,
-): { readonly legend: string; readonly note: string } {
-	const { many, settings } = SOURCE_NOUNS[family];
-	return {
-		legend: `Rare settings (${rows})`,
-		note: `${settings} settings at most ${RARITY.maxSharers} other ${many} share.`,
-	};
-}
+	apple: { one: "bundle", many: "bundles" },
+	android: { one: "source", many: "sources" },
+	samsung: { one: "pack", many: "packs" },
+} as const satisfies Record<DecoderFamily, { readonly one: string; readonly many: string }>;

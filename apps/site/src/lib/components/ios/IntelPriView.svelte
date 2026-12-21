@@ -45,14 +45,14 @@
           <td><PriValueCell v={e.value} label={e.label} /></td>
         </tr>
       {:else}
-        <tr><td colspan="2" class="dimtext">No override pairs in this file.</td></tr>
+        <tr><td colspan="2" class="dimtext">None.</td></tr>
       {/each}
     </tbody>
   </table>
 {/snippet}
 
 <fieldset class="hgroup">
-  <legend>Baseband overrides ({pri.efs.length})<DecodeNotes errors={pri.errors} /></legend>
+  <legend>Baseband Overrides ({pri.efs.length})<DecodeNotes errors={pri.errors} /></legend>
   {#if pri.intel}
     <IntelView tree={pri.intel} flat={keyList} />
   {:else}

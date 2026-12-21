@@ -1,4 +1,4 @@
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 
 import * as v from "valibot";
 import { describe, expect, it } from "vitest";
@@ -7,7 +7,7 @@ import { experimental_readRawConfig } from "wrangler";
 import { agentsSchema, isUnidentified, refusal } from "../src/agents.ts";
 
 const { rawConfig } = experimental_readRawConfig({
-	config: fileURLToPath(new URL("../wrangler.jsonc", import.meta.url)),
+	config: join(import.meta.dirname, "..", "wrangler.jsonc"),
 });
 const UNIDENTIFIED = v.parse(
 	v.object({

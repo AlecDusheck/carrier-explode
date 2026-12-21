@@ -87,7 +87,7 @@
 </script>
 
 <fieldset class="hgroup">
-  <legend>Recent changes in {place}</legend>
+  <legend>Recent Changes in {place}</legend>
   <div class="filters">
     <PlatformPicker platforms={RELEASE_PLATFORMS} selected={platform} every="All" href={(p) => withParams(page.url, { platform: p ?? ALL })} />
   </div>

@@ -51,6 +51,8 @@ function groups(heads: readonly Head[], rules: readonly LinkRule[] = []): string
 	return [...byCarrier.values()].map((list) => list.map(([k]) => k.split(":")[2] ?? k).toSorted()).toSorted();
 }
 
+const spn = (name: string): Head => m("android", name, [{ mccmnc: name.slice(0, 5), spn: "x" }]);
+
 describe("linkCarriers", () => {
 	const host = [
 		m("ios", "Verizon_LTE_US", plain("311480", "310590"), "Verizon"),
@@ -114,6 +116,49 @@ describe("linkCarriers", () => {
 			["NexTech_LTE_US", "nextech_us"],
 			["StrataNetwork_LTE_US", "strata_us"],
 		]);
+	});
+
+	it("never bridges operators through a Galaxy pack that lists them all", () => {
+		// Galaxy SER lists every Russian network; each Pixel source named by one network code matches it as well as its operator.
+		const operators = { MTS_ru: "25001", MegaFon_ru: "25002", Tele2_ru: "25020", VimpelCom_ru: "25099" };
+		expect(
+			groups([
+				m("samsung", "SER", plain(...Object.values(operators))),
+				...Object.entries(operators).flatMap(([name, code]) => [
+					m("ios", name, plain(code)),
+					m("android", code, plain(code), null),
+				]),
+			]),
+		).toEqual([
+			["25001", "MTS_ru"],
+			["25002", "MegaFon_ru"],
+			["25020", "Tele2_ru"],
+			["25099", "VimpelCom_ru"],
+			["SER"],
+		]);
+	});
+
+	it("still joins an operator's own network codes to it", () => {
+		expect(
+			groups([
+				m("ios", "Indosat_id", plain("51001", "51021", "51089")),
+				m("android", "indosat_id", plain("51001")),
+				m("android", "51021", plain("51021"), null),
+				m("android", "51089", plain("51089"), null),
+			]),
+		).toEqual([["51021", "51089", "Indosat_id", "indosat_id"]]);
+	});
+
+	it("joins a Galaxy pack listing a host and its MVNOs to the host when the host is all it matches", () => {
+		const mvnos = ["B0", "B1", "B2"].map((gid1) => ({ mccmnc: "23201", gid1 }));
+		expect(
+			groups([
+				m("samsung", "MOB", [...plain("23201"), ...mvnos]),
+				m("ios", "mobilkom_at", plain("23201")),
+				m("android", "a1_at", plain("23201")),
+				...mvnos.map((sim, i) => m("ios", `mvno${i}_at`, [sim])),
+			]),
+		).toEqual([["MOB", "a1_at", "mobilkom_at"], ["mvno0_at"], ["mvno1_at"], ["mvno2_at"]]);
 	});
 
 	it("links by the SIM rules Apple's OTA manifest routes to a bundle as well as its own", () => {
@@ -234,7 +279,6 @@ describe("linkCarriers", () => {
 	});
 
 	it("names a carrier Android names by an SPN rule after the SPN, in capitals only where it may be an acronym", () => {
-		const spn = (name: string): Head => m("android", name, [{ mccmnc: name.slice(0, 5), spn: "x" }]);
 		const names = linkCarriers(
 			[
 				"24005SPN=TELE2",

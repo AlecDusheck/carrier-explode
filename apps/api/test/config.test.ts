@@ -1,4 +1,4 @@
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 
 import * as v from "valibot";
 import { describe, expect, it } from "vitest";
@@ -32,7 +32,7 @@ const config = <S extends v.GenericSchema>(
 ): v.InferOutput<ReturnType<typeof wranglerSchema<S>>> =>
 	v.parse(
 		wranglerSchema(vars),
-		experimental_readRawConfig({ config: fileURLToPath(new URL(path, import.meta.url)) }).rawConfig,
+		experimental_readRawConfig({ config: join(import.meta.dirname, path) }).rawConfig,
 	);
 
 describe("wrangler.jsonc", async () => {

@@ -63,7 +63,7 @@
     <tbody>
       <tr><td class="k">Format</td><td>{prl.format === "extended" ? "Extended PRL" : "IS-683-A PRL"}, SSPR_P_REV {prl.sspPRev}</td></tr>
       <tr><td class="k">PRL ID</td><td class="mono">{prl.id}</td></tr>
-      <tr><td class="k">Preferred only</td><td>{prl.prefOnly ? "yes: only systems listed as preferred may be used" : "no: unlisted systems may be used"}</td></tr>
+      <tr><td class="k">Preferred only</td><td>{prl.prefOnly ? "yes" : "no"}</td></tr>
       <tr><td class="k">Default roaming indicator</td><td>{prl.defRoamInd} = {prl.defRoamIndName}</td></tr>
       <tr><td class="k">GEO regions</td><td>{prl.regions}</td></tr>
       <tr>
@@ -80,8 +80,7 @@
 </fieldset>
 
 <fieldset class="hgroup">
-  <legend>Acquisition table ({prl.acquisition.length})</legend>
-  <p class="dimtext note">Band class and channels to scan, in order. System records point here by index.</p>
+  <legend>Acquisition Table ({prl.acquisition.length})</legend>
   <table class="grid">
     <thead><tr><th class="num">#</th><th>Type</th><th>Channels</th></tr></thead>
     <tbody>
@@ -98,16 +97,13 @@
 
 {#if prl.commonSubnets?.length}
   <fieldset class="hgroup">
-    <legend>Common subnet table ({prl.commonSubnets.length})</legend>
+    <legend>Common Subnet Table ({prl.commonSubnets.length})</legend>
     <p class="mono subnets">{prl.commonSubnets.join(", ")}</p>
   </fieldset>
 {/if}
 
 <fieldset class="hgroup">
-  <legend>System table ({prl.systems.length})</legend>
-  <p class="dimtext note">
-    Networks by SID/NID, grouped into GEO regions; within a region, higher rows are preferred. Negative records are forbidden systems.
-  </p>
+  <legend>System Table ({prl.systems.length})</legend>
   <div class="filters">
     <input type="search" name="prl-filter" placeholder="filter SID, NID, roaming" aria-label="filter system records" bind:value={filter} />
     <span class="dimtext">{systems.length} shown</span>

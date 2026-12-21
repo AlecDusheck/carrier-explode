@@ -3,6 +3,7 @@
 import * as v from "valibot";
 
 import type { Extractor } from "./container.ts";
+import { fusEndpointsSchema } from "./galaxy/ap.ts";
 import { FEED_NAMES, type ContainerPipeline, type PipelineParams } from "./pipelines.ts";
 import type { IndexMessage } from "./indexing.ts";
 import type { PurgeMessage } from "./queues.ts";
@@ -26,6 +27,18 @@ export const tuningSchema = v.object({
 	}),
 	/** The readers' origins, each purged at PURGE_PATH with PURGE_TOKEN. */
 	PURGE_ORIGINS: v.array(v.pipe(v.string(), v.url())),
+	/** The outside services the feeds and builds read. */
+	ENDPOINTS: v.object({
+		ipswMe: v.string(),
+		appleDb: v.string(),
+		appleOtaManifest: v.string(),
+		playDevices: v.string(),
+		galaxyVersions: v.string(),
+		fus: fusEndpointsSchema,
+		pixelOtaPage: v.string(),
+		pixelBuildNumbers: v.string(),
+		pixelUpdateService: v.string(),
+	}),
 	/** When each scheduled feed is checked; it is the Worker's `triggers.crons` (test/tables.test.ts checks). */
 	PIPELINE_CRONS: v.record(v.picklist(FEED_NAMES), v.pipe(v.string(), v.minLength(1))),
 	/** How long a platform's facts must stop arriving before it is derived again. */

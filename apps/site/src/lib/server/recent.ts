@@ -13,7 +13,7 @@ export type RecentChange = FeedItem & {
 	/** What people call its carrier; null for a source no list shows yet. */
 	readonly brand: string | null;
 	readonly picture: Picture | null;
-	/** What changed, or a new source's version. */
+	/** The version that changed. */
 	readonly path: string;
 };
 
@@ -35,11 +35,10 @@ async function pageOf(filter: FeedFilter, after: FeedKey | null): Promise<Recent
 		next: read.length > PAGE ? (items.at(-1)?.key ?? null) : null,
 		changes: items.map((i): RecentChange => {
 			const entry = entries.get(i.key.source);
-			const to = versionPath(sourceOf(i.key.source), i.key);
 			return Object.assign(i, {
 				brand: entry?.brand ?? null,
 				picture: entry?.picture ?? null,
-				path: i.from === null ? to : `${to}/changes`,
+				path: versionPath(sourceOf(i.key.source), i.key),
 			});
 		}),
 	};
@@ -53,7 +52,7 @@ export const FALLBACK_ISO = "us";
 
 /** A page of the newest changes; a country with none starts the fallback country's instead. */
 export async function getRecentChanges(filter: FeedFilter, after: FeedKey | null): Promise<RecentChanges> {
-	const found = await cached(`recent-changes:v3:${cacheKey(filter, after)}:${await indexVersion()}`, () =>
+	const found = await cached(`recent-changes:v4:${cacheKey(filter, after)}:${await indexVersion()}`, () =>
 		pageOf(filter, after),
 	);
 	return filter.iso !== FALLBACK_ISO && after === null && found.changes.length === 0

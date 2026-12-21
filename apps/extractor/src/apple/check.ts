@@ -15,12 +15,15 @@ import { devicesSynced } from "../queues.ts";
 import { iosInScope } from "../scope.ts";
 import { betaCandidates, listedBetas, listedReleases, planIos, type IosBuild, type IpswRef } from "./plan.ts";
 
-const IPSW_ME = "https://api.ipsw.me/v4";
-const APPLEDB = "https://api.appledb.dev/ios/";
-const APPLEDB_DEVICES = "https://api.appledb.dev/device/main.json";
+/** AppleDB answers with max-age=14400, which would hide a beta's IPSW links for hours after they appear. */
+const UNCACHED = { cache: "no-store" } as const;
 
-async function getJson<S extends v.GenericSchema>(url: string, schema: S): Promise<v.InferOutput<S>> {
-	const body: unknown = await (await fetchWithRetry(url)).json();
+async function getJson<S extends v.GenericSchema>(
+	url: string,
+	schema: S,
+	init: RequestInit = {},
+): Promise<v.InferOutput<S>> {
+	const body: unknown = await (await fetchWithRetry(url, init)).json();
 	return v.parse(schema, body);
 }
 
@@ -33,7 +36,6 @@ const daySchema = v.pipe(
 /** An ipsw.me firmware entry, with the device it was listed under. */
 export type Firmware = IpswRef & Readonly<Pick<IosBuild, "version" | "build" | "released">>;
 
-const DEVICES = `${IPSW_ME}/devices`;
 const DeviceList = v.array(v.looseObject({ identifier: v.string(), name: v.string() }));
 const DeviceFirmwares = v.looseObject({
 	firmwares: v.array(
@@ -47,20 +49,25 @@ const DeviceFirmwares = v.looseObject({
 });
 
 /** Every device ipsw.me knows (iPhone, iPad, Watch and more), with the name Apple sells it as. */
-const appleDevices = async (): Promise<{
+async function appleDevices(ipswMe: string): Promise<{
 	readonly evidence: string;
 	readonly names: ReadonlyArray<Pick<Label, "code" | "value">>;
-}> => ({
-	evidence: DEVICES,
-	names: (await getJson(DEVICES, DeviceList)).map((d) => ({ code: d.identifier, value: d.name })),
-});
+}> {
+	const evidence = `${ipswMe}devices`;
+	return {
+		evidence,
+		names: (await getJson(evidence, DeviceList)).map((d) => ({ code: d.identifier, value: d.name })),
+	};
+}
+
+const appleDbDevicesUrl = (appleDb: string): string => `${appleDb}device/main.json`;
 
 /** Every Apple device AppleDB records with a board and a release day (ipsw.me lists no Watch it has no IPSW for), and their names. */
-async function appleDbDevices(): Promise<{
+async function appleDbDevices(appleDb: string): Promise<{
 	readonly records: ListedDevice[];
 	readonly names: ReadonlyArray<Pick<Label, "code" | "value">>;
 }> {
-	const raw = await getJson(APPLEDB_DEVICES, appleDbDevicesSchema);
+	const raw = await getJson(appleDbDevicesUrl(appleDb), appleDbDevicesSchema, UNCACHED);
 	return {
 		records: appleDeviceRecords(raw).map(({ code, released, boards }) => ({
 			code,
@@ -73,8 +80,8 @@ async function appleDbDevices(): Promise<{
 }
 
 /** Every IPSW ipsw.me lists for a device. */
-async function deviceFirmwares(device: string): Promise<Firmware[]> {
-	const d = await getJson(`${IPSW_ME}/device/${encodeURIComponent(device)}?type=ipsw`, DeviceFirmwares);
+async function deviceFirmwares(ipswMe: string, device: string): Promise<Firmware[]> {
+	const d = await getJson(`${ipswMe}device/${encodeURIComponent(device)}?type=ipsw`, DeviceFirmwares);
 	// oxlint-disable-next-line oxc/no-map-spread -- the spreads only leave out absent optional fields; nothing is copied.
 	return d.firmwares.map((f) => ({
 		version: f.version,
@@ -86,8 +93,8 @@ async function deviceFirmwares(device: string): Promise<Firmware[]> {
 }
 
 /** AppleDB's index: `iOS;24B5089g`, `watchOS;...`, `iOS;24B5084k-sim`... */
-async function appledbKeys(): Promise<string[]> {
-	return getJson(`${APPLEDB}index.json`, v.array(v.string()));
+async function appledbKeys(appleDb: string): Promise<string[]> {
+	return getJson(`${appleDb}ios/index.json`, v.array(v.string()), UNCACHED);
 }
 
 export type AppleDbEntry = Readonly<Pick<IosBuild, "version" | "build" | "released">> & {
@@ -122,8 +129,10 @@ export function appledbEntry(raw: unknown): AppleDbEntry {
 	};
 }
 
-async function appledbFirmware(build: string): Promise<AppleDbEntry> {
-	return appledbEntry(await getJson(`${APPLEDB}${encodeURIComponent(`iOS;${build}`)}.json`, v.unknown()));
+async function appledbFirmware(appleDb: string, build: string): Promise<AppleDbEntry> {
+	return appledbEntry(
+		await getJson(`${appleDb}ios/${encodeURIComponent(`iOS;${build}`)}.json`, v.unknown(), UNCACHED),
+	);
 }
 
 const DAY = /^\d{4}(-\d{2}){0,2}$/;
@@ -181,7 +190,11 @@ export async function checkIos(
 	held: ReadonlyMap<string, ReadonlySet<string>>,
 ): Promise<IosBuild[]> {
 	// Apple's device names, boards and release days, so pages name, match and order phones from the feeds.
-	const [names, { records, names: appleDbNames }] = await Promise.all([appleDevices(), appleDbDevices()]);
+	const { ipswMe, appleDb } = env.ENDPOINTS;
+	const [names, { records, names: appleDbNames }] = await Promise.all([
+		appleDevices(ipswMe),
+		appleDbDevices(appleDb),
+	]);
 	const db = indexDb(env.DB);
 	const named = await syncLabels(db, "device", "name", names.names, names.evidence);
 	const devices = await syncDevices(db, records);
@@ -193,18 +206,20 @@ export async function checkIos(
 		"device",
 		"name",
 		appleDbNames.filter((n) => recorded.has(n.code) && !listed.has(n.code)),
-		APPLEDB_DEVICES,
+		appleDbDevicesUrl(appleDb),
 	);
 	await devicesSynced(env, "ios", { devices, names: named + alsoNamed });
 	const phones = records.filter((d) => iosInScope(env.SCOPE, d) && listed.has(d.code)).map((d) => d.code);
 	const releases = (
-		await mapLimit("ipsw.me firmwares", phones, env.FEED_CONCURRENCY.appleCatalogs, deviceFirmwares)
+		await mapLimit("ipsw.me firmwares", phones, env.FEED_CONCURRENCY.appleCatalogs, (d) =>
+			deviceFirmwares(ipswMe, d),
+		)
 	).flat();
 	const betas = await mapLimit(
 		"AppleDB records",
-		betaCandidates(await appledbKeys(), releases),
+		betaCandidates(await appledbKeys(appleDb), releases),
 		env.FEED_CONCURRENCY.appleCatalogs,
-		appledbFirmware,
+		(build) => appledbFirmware(appleDb, build),
 	);
 	return planIos(
 		env.SCOPE,

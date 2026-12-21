@@ -18,10 +18,11 @@
   const nodes = $derived(filterIntel(tree.nodes, f));
   const lte = (b: number[] | undefined) => bandList(b ?? [], "lte");
   const nr = (b: number[] | undefined) => bandList(b ?? [], "nr");
+  const hit = (...xs: string[]) => !f || xs.some((x) => x.toLowerCase().includes(f));
+
   const reg = $derived.by(() => {
     const r = tree.regulatory;
     if (!r) return undefined;
-    const hit = (...xs: string[]) => !f || xs.some((x) => x.toLowerCase().includes(f));
     return {
       mcc: r.mcc.filter((x) => hit(x.mcc, x.region, x.regionName, lte(x.lte), nr(x.nrSa), nr(x.nrNsa))),
       plmn: r.plmn.filter((x) => hit(x.plmn, x.table, lte(x.lte))),
@@ -42,7 +43,7 @@
 {:else}
   {#if reg && (reg.mcc.length || reg.plmn.length)}
     <details class="reg" open>
-      <summary>Allowed bands by country code ({f ? reg.mcc.length + " of " : ""}{reg.total})</summary>
+      <summary>Allowed Bands by MCC ({f ? reg.mcc.length + " of " : ""}{reg.total})</summary>
       <div class="hscroll">
         <table class="grid">
           <thead><tr><th>MCC</th><th>Region</th><th>LTE</th><th>NR SA</th><th>NR NSA</th></tr></thead>
@@ -78,7 +79,7 @@
     {#each nodes as n (n.path)}
       <IntelNode node={n} {raw} filtering={!!f} />
     {:else}
-      <p class="dimtext">Nothing matches.</p>
+      <p class="dimtext">No match.</p>
     {/each}
     {#each unparsed as u (u.key)}
       <div class="row"><span class="twist" aria-hidden="true">·</span><span class="key">{u.name}</span><span class="type sep">=</span><span class="val">{u.value.raw}</span></div>

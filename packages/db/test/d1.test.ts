@@ -41,7 +41,8 @@ import {
 	missingProfiles,
 	modemConfigsOf,
 	modemsOf,
-	neighbours,
+	isNewestRelease,
+	previousOf,
 	newestReleaseDevices,
 	putOtaFile,
 	putProfiles,
@@ -288,6 +289,8 @@ describe("the index step", () => {
 		size: null,
 		kind: null,
 	};
+	const on = (devices: string[]) => ({ ...modem, devices });
+
 	const mav25 = {
 		name: "Mav25-2.10.04.Release.bbfw",
 		family: "Mav25",
@@ -337,7 +340,6 @@ describe("the index step", () => {
 			devices: ["caiman", "tokay"],
 			sortKey: "2026-08 CP3A.260805.001",
 		};
-		const on = (devices: string[]) => ({ ...modem, devices });
 		await putRelease(
 			db,
 			shared,
@@ -386,6 +388,14 @@ describe("the index step", () => {
 			["24B5", []],
 			["24A446", [{ code: "Mav25", name: "Qualcomm X80 · Mav25", devices: ["iPhone19,1"] }]],
 		]);
+		expect(
+			(await releaseList(db, "ios", ALL)).map((r) =>
+				r.platform === "ios" ? [r.id, r.general, r.modemsBefore.map((f) => f.code)] : [],
+			),
+		).toEqual([
+			["24B5", true, ["Mav25"]],
+			["24A446", true, ["Mav25"]],
+		]);
 		expect((await releaseList(db, "ios", { after: "27.1.0 24B5", take: 5 })).map((r) => r.id)).toEqual([
 			"24A446",
 		]);
@@ -393,8 +403,10 @@ describe("the index step", () => {
 			...pixel,
 			modemFamilies: [{ code: "shannon", name: "Samsung Shannon", devices: ["tokay"] }],
 		});
-		expect(await neighbours(db, "ios", ios.id)).toEqual({ previous: null, next: "24B5" });
-		expect(await neighbours(db, "ios", "24B5")).toEqual({ previous: ios.id, next: null });
+		expect(await previousOf(db, "ios", ios.id)).toBeNull();
+		expect(await previousOf(db, "ios", "24B5")).toBe(ios.id);
+		expect(await isNewestRelease(db, "ios", ios.id)).toBe(false);
+		expect(await isNewestRelease(db, "ios", "24B5")).toBe(true);
 		expect(await newestReleaseDevices(db, "ios", ios.id)).toEqual([]);
 	});
 
@@ -437,8 +449,10 @@ describe("the index step", () => {
 			"27.2 beta 2",
 			"27.0",
 		]);
-		expect(await neighbours(db, "ios", point.id)).toEqual({ previous: ios.id, next: ios1.id });
-		expect(await neighbours(db, "ios", beta.id)).toEqual({ previous: ios1.id, next: null });
+		expect(await previousOf(db, "ios", point.id)).toBe(ios.id);
+		expect(await previousOf(db, "ios", ios1.id)).toBe(point.id);
+		expect(await previousOf(db, "ios", beta.id)).toBe(ios1.id);
+		expect(await isNewestRelease(db, "ios", beta.id)).toBe(true);
 		await d1.prepare("DELETE FROM releases WHERE id IN ('24C5089g', '24A460')").run();
 		for (const r of [ios, ios1]) await putRelease(db, r, r === ios ? [mav25] : [], []);
 		expect(await newestReleaseDevices(db, "ios", "24B5")).toEqual(["iPhone19,1"]);
@@ -1204,19 +1218,19 @@ describe("scans over heads", () => {
 			{ device: "bluejay", states: { volte: "on", "5g": "no" }, defaults: {} },
 		]);
 		const group = { platform: "android", kind: "carrier" } as const;
+		const scan = async (concept: string, device: string) =>
+			(await scanConcept(db, group, concept, device)).toSorted((a, b) => a.source.localeCompare(b.source));
 		// AT&T's head says VoLTE is on; on tokay it reads "available". T-Mobile's states name no 5G.
-		expect(await scanConcept(db, group, "volte", "tokay")).toEqual([
+		expect(await scan("volte", "tokay")).toEqual([
 			{ source: ATT_PIXEL, value: '"available"', defaulted: null },
 			{ source: TMO_PIXEL, value: '"no"', defaulted: null },
 		]);
-		expect(await scanConcept(db, group, "5g", "tokay")).toEqual([
+		expect(await scan("5g", "tokay")).toEqual([
 			{ source: ATT_PIXEL, value: '"on"', defaulted: '{"layer":"default.pb","part":"all"}' },
 			{ source: TMO_PIXEL, value: "null", defaulted: null },
 		]);
 		// T-Mobile ships nothing bluejay reads.
-		expect(await scanConcept(db, group, "5g", "bluejay")).toEqual([
-			{ source: ATT_PIXEL, value: '"no"', defaulted: null },
-		]);
+		expect(await scan("5g", "bluejay")).toEqual([{ source: ATT_PIXEL, value: '"no"', defaulted: null }]);
 	});
 
 	it("finds a rare key and a rare value among 60 heads, ignoring older contents", async () => {

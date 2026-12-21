@@ -24,27 +24,23 @@
 </script>
 
 {#if !rows.length}
-  <p class="dimtext note">No modem override files: every phone runs its modem's defaults with this bundle.</p>
+  <p class="dimtext note">No modem override files.</p>
 {/if}
 {#if picked.missing}
-  <div class="banner">No phone reads <span class="mono">{picked.missing}</span> in this version; showing {sel?.phones.length ? phoneList(sel.phones) : sel && rowKey(sel)} instead.</div>
+  <div class="banner"><span class="mono">{picked.missing}</span> is not in this version; showing {sel?.phones.length ? phoneList(sel.phones) : sel && rowKey(sel)}.</div>
 {/if}
 
 {#if sel?.kind === "defaults"}
-  <p class="dimtext note">No modem override file for {phoneList(sel.phones)}: {sel.phones.length > 1 ? "they run their" : "it runs its"} modem's defaults.</p>
+  <p class="dimtext note">No modem override file for {phoneList(sel.phones)}.</p>
 {:else if sel}
   <!-- The file's own sections follow at the top level; its name heads them rather than boxing them. -->
   <p class="note">
     <b class="mono">{sel.path}</b>
-    <span class="dimtext">
-      {#if phone?.family && ov}
-        <a href={modemHref("ios", ov.build, phone.family.code)}>Modem package</a>{caps?.carrierConfigIn === "bundle" ? "; this file is its whole carrier config" : ""}.
-      {:else if sel.phones.length}
-        for {phoneList(sel.phones)}; the release this version is read against has no modem package for {sel.phones.length > 1 ? "them" : "it"}.
-      {:else}
-        not named for a phone; read alongside each phone's own file where its modem uses this kind of file.
-      {/if}
-    </span>
+    {#if phone?.family && ov}
+      <span class="dimtext"><a href={modemHref("ios", ov.build, phone.family.code)}>Modem package</a></span>
+    {:else if sel.phones.length}
+      <span class="dimtext">{phoneList(sel.phones)}: no modem package</span>
+    {/if}
   </p>
   {#if head}
     <ModemConfigView ref={{ kind: "bundle", ...args, path: sel.path }} {head} />

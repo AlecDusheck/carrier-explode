@@ -17,9 +17,9 @@ export type RoutineReason = "signatures" | "version" | "translations" | "per-pho
 
 export const ROUTINE_LABEL: Record<RoutineReason, string> = {
 	signatures: "signature",
-	version: "version number only",
-	translations: "translation added or removed",
-	"per-phone": "per-phone file, compared by phone above",
+	version: "version only",
+	translations: "translation",
+	"per-phone": "per-phone file",
 };
 
 /**

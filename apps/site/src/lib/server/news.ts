@@ -10,7 +10,7 @@ const newsItem = v.pipe(
 		link: v.exactOptional(
 			v.object({
 				text: v.pipe(v.string(), v.nonEmpty()),
-				href: v.pipe(v.string(), v.url(), v.startsWith("https://")),
+				href: v.pipe(v.string(), v.regex(/^(https:\/\/|mailto:)/)),
 			}),
 		),
 	}),

@@ -40,10 +40,10 @@ const edgeOf = (p: CachePolicy | null): string | undefined =>
 
 const maxAge = (v?: string) => Number(/(?:^|[ ,])max-age=(\d+)/.exec(v ?? "")?.[1]);
 
-describe("cachePolicy", () => {
-	const edge = (o: Parameters<typeof event>[0] = {}, status = 200) =>
-		cachePolicy({ ...event(o), route: { id: TAB } }, status, TTL);
+const edge = (o: Parameters<typeof event>[0] = {}, status = 200) =>
+	cachePolicy({ ...event(o), route: { id: TAB } }, status, TTL);
 
+describe("cachePolicy", () => {
 	it("addresses the edge, and tells browsers to revalidate", () => {
 		// s-maxage would disable stale-while-revalidate, and a plain public
 		// Cache-Control would let shared caches a purge cannot reach keep the page.
@@ -92,10 +92,10 @@ const answer = (body: unknown) => new Response(JSON.stringify(body), { status: 2
 const result = () => answer({ type: "result", data: "[]" });
 const failed = (status: number) => answer({ type: "error", error: { status, message: "no" } });
 
-describe("remote responses", () => {
-	const policy = (o: Parameters<typeof event>[0], response = result()) =>
-		responsePolicy({ ...event({ remote: true, ...o }), route: { id: null } }, response, TTL);
+const policy = (o: Parameters<typeof event>[0], response = result()) =>
+	responsePolicy({ ...event({ remote: true, ...o }), route: { id: null } }, response, TTL);
 
+describe("remote responses", () => {
 	it("shares an answer that read nobody at the edge", async () => {
 		expect(maxAge(edgeOf(await policy({})))).toBe(TTL.latest);
 	});

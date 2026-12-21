@@ -79,7 +79,7 @@ export const RULE_GROUP_NAMES = {
 	voice: "Voice",
 	"wifi-calling": "Wi-Fi Calling",
 	data: "Data",
-	more: "More features",
+	more: "More Features",
 	emergency: "Emergency",
 } as const satisfies Record<RuleGroup, string>;
 

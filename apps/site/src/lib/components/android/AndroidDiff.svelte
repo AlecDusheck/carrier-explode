@@ -9,7 +9,7 @@
 
 {#if changes.configs.rows.length}
   <fieldset class="hgroup">
-    <legend>Config keys: {diffCounts(changes.configs.counts)}</legend>
+    <legend>Config Keys: {diffCounts(changes.configs.counts)}</legend>
     <DiffRows rows={changes.configs.rows} head="Key" {left} {right} />
   </fieldset>
 {/if}

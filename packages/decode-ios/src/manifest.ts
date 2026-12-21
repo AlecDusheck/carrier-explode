@@ -10,9 +10,6 @@ import { isRecord } from "@carrier-explode/values";
 import { isJsonDict, isPlistDict, parsePlist, type PlistDict, type PlistValue } from "./plist.ts";
 import { compareVersions } from "./versions.ts";
 
-export const MANIFEST_URL =
-	"https://itunes.apple.com/WebObjects/MZStore.woa/wa/com.apple.jingle.appserver.client.MZITunesClientCheck/version";
-
 export interface BundleRef {
 	/** iOS version key this entry is published under, "legacy", or "<family> <n>" for a CarrierBundles entry. */
 	readonly os: string;

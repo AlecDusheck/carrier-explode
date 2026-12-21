@@ -25,6 +25,12 @@ const scanned = (source: SourceKey, held: ScannedSource["held"], value?: string)
 	leaves: value === undefined ? [] : [{ key: "k", value }],
 });
 
+const pixel = (name: string): ListEntry => ({
+	...entry(name, name),
+	key: `android:carrier:${name}`,
+	platform: "android",
+});
+
 describe("a key scanned across sources", () => {
 	it("carries each source's chip, so no chip looks its source up again", () => {
 		const sources = [entry("TMobile_US", "T-Mobile"), entry("ATT_US", "AT&T")];
@@ -43,11 +49,6 @@ describe("a key scanned across sources", () => {
 	});
 
 	it("buckets a value read from a build's default.pb apart from one a carrier sets", () => {
-		const pixel = (name: string): ListEntry => ({
-			...entry(name, name),
-			key: `android:carrier:${name}`,
-			platform: "android",
-		});
 		const r = tally(
 			{ path: "k", file: "config", scope: "carriers" },
 			[pixel("a"), pixel("b")],

@@ -10,14 +10,14 @@ updated: 2026-10-02
   import Setting from "#lib/components/wiki/Setting.svelte";
 </script>
 
-A **carrier bundle** is a folder of settings that iOS applies for a particular carrier: APNs, MMS, VoLTE and Wi-Fi Calling (IMS), voicemail, emergency calling, cell broadcast, the carrier name, the Settings menus the carrier is allowed to show, and, on current phones, a set of files that are handed straight to the baseband. Apple builds and signs every bundle; carriers do not ship their own.
+A *carrier bundle* is a folder of settings that iOS applies for a particular carrier: APNs, MMS, VoLTE and Wi-Fi Calling (IMS), voicemail, emergency calling, cell broadcast, the carrier name, the Settings menus the carrier is allowed to show, and, on current phones, a set of files that are handed straight to the baseband. Apple builds and signs every bundle; carriers do not ship their own.
 
 Bundles are distributed as [IPCC](/wiki/ios/ipcc) files. A copy of most bundles also ships inside each iOS image, and newer copies are published separately through the [carrier bundle manifest](/wiki/ios/carrier-bundle-manifest) so that settings can change without an OS update.
 
 There are two kinds:
 
-- **Carrier bundles**, named `<Carrier>_<cc>` (`ATT_US`, `Vodafone_uk`, `KDDI_UQ_NR_jp`). Chosen from the SIM. See [Bundle Selection](/wiki/ios/bundle-selection).
-- **Country bundles**, named after a country (`Australia`, `UnitedStates`, `SaudiArabia`). Chosen from the MCC of the network the phone is on, whatever SIM is inserted. These are small and mostly carry cell broadcast (emergency alert) settings and a handful of regulatory switches. Of these, <Bundle name="SaudiArabia" kind="countries" /> is the only bundle with `ShowIMEIsInLockScreen`, and <Bundle name="Taiwan" kind="countries" /> and <Bundle name="HongKong" kind="countries" /> the only ones with `Show2GRegulatorySwitch`.
+- *Carrier bundles*, named `<Carrier>_<cc>` (`ATT_US`, `Vodafone_uk`, `KDDI_UQ_NR_jp`). Chosen from the SIM. See [Bundle Selection](/wiki/ios/bundle-selection).
+- *Country bundles*, named after a country (`Australia`, `UnitedStates`, `SaudiArabia`). Chosen from the MCC of the network the phone is on, whatever SIM is inserted. These are small and mostly carry cell broadcast (emergency alert) settings and a handful of regulatory switches. Of these, <Bundle name="SaudiArabia" kind="countries" /> is the only bundle with `ShowIMEIsInLockScreen`, and <Bundle name="Taiwan" kind="countries" /> and <Bundle name="HongKong" kind="countries" /> the only ones with `Show2GRegulatorySwitch`.
 
 There are also a few bundles that do not belong to any carrier or country: `Default`, `Unknown`, `OtherKnown`, `CarrierLab`, `NonPublicNetwork`, `Bootstrap_ATT_US`, `Bootstrap_Verizon_US`, `OQCFactoryMultimode` and `OQCFactoryUMTS`. See [Special bundles](#special-bundles).
 

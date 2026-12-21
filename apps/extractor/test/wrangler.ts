@@ -1,6 +1,6 @@
 /** wrangler.jsonc's environments, as the tests read them. */
 
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 
 import * as v from "valibot";
 import { experimental_readRawConfig } from "wrangler";
@@ -42,7 +42,7 @@ const wranglerSchema = v.object({ env: v.object({ dev: envSchema, production: en
 
 /** wrangler.jsonc as wrangler itself reads it. */
 const read = (path: string): unknown =>
-	experimental_readRawConfig({ config: fileURLToPath(new URL(path, import.meta.url)) }).rawConfig;
+	experimental_readRawConfig({ config: join(import.meta.dirname, path) }).rawConfig;
 
 export const wrangler = v.parse(wranglerSchema, read("../wrangler.jsonc"));
 

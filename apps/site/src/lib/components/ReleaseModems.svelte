@@ -15,7 +15,6 @@
 {#if view !== null}
   <fieldset class="hgroup">
     <legend>{view.title} ({mods.length})</legend>
-    {#if view.note}<p class="dimtext note">{view.note}</p>{/if}
     <table class="grid">
       <thead><tr><th>Modem</th><th>Phones</th></tr></thead>
       <tbody>

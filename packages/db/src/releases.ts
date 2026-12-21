@@ -7,7 +7,11 @@ import * as v from "valibot";
 import {
 	compareReleases,
 	modemFamilyName,
+	comparedWith,
+	generalBuild,
+	previousRelease,
 	type ReleaseChange,
+	type ReleaseDevices,
 	type ShippedCopy,
 } from "@carrier-explode/schema";
 import { sourceKeySchema } from "@carrier-explode/schema/records";
@@ -163,8 +167,17 @@ export interface ModemFamily {
 
 const familyLabel = (family: SQLWrapper): SQL<string | null> => labelled("modem", "name", family);
 
+type Listed<R extends IndexedRelease> = R & { readonly modemFamilies: readonly ModemFamily[] };
+
 /** A release as lists and build pages show it: its header and the modem families it ships. */
-export type ListedRelease = IndexedRelease & { readonly modemFamilies: readonly ModemFamily[] };
+export type ListedRelease =
+	| (Listed<Extract<IndexedRelease, { readonly platform: "ios" }>> & {
+			/** Everyone's build, not one for some phones beside it. */
+			readonly general: boolean;
+			/** The modem families its phones had in the nearest build it is compared with that has any; its own for the first. */
+			readonly modemsBefore: readonly ModemFamily[];
+	  })
+	| Listed<Extract<IndexedRelease, { readonly platform: "android" | "samsung" }>>;
 
 const shippedModemsSchema = v.array(
 	v.object({
@@ -174,40 +187,88 @@ const shippedModemsSchema = v.array(
 		devices: jsonOf(v.array(v.string())),
 	}),
 );
+type ShippedModem = v.InferOutput<typeof shippedModemsSchema>[number];
 
-/** Each release with its modem families, each once, in its devices' order (newest first) of the newest phone each serves. */
+/** The modems of a platform's releases: `ids`', or every release's. */
+async function shippedModems(
+	db: IndexDb,
+	platform: ReleasePlatform,
+	ids: readonly string[] | null,
+): Promise<ShippedModem[]> {
+	const of =
+		ids === null ? sql`` : sql`AND m.release IN (SELECT value FROM json_each(${JSON.stringify(ids)}))`;
+	return v.parse(
+		shippedModemsSchema,
+		await db.all(sql`SELECT m.release, m.family, ${familyLabel(sql`m.family`)} AS label, m.devices FROM ${modems} m
+      WHERE m.platform = ${platform} ${of} ORDER BY m.release, m.name, m.devices`),
+	);
+}
+
+/** A release's modem families, each once, in its devices' order (newest first) of the newest phone each serves. */
+function familiesOf(
+	platform: ReleasePlatform,
+	release: Pick<ReleaseRow, "id" | "devices">,
+	shipped: readonly ShippedModem[],
+): ModemFamily[] {
+	const families = new Map<string, { readonly label: string | null; readonly devices: Set<string> }>();
+	for (const m of shipped.filter((s) => s.release === release.id)) {
+		const family = families.get(m.family) ?? { label: m.label, devices: new Set<string>() };
+		for (const d of m.devices) family.devices.add(d);
+		families.set(m.family, family);
+	}
+	// A family none of whose devices the release lists sorts last.
+	const newest = (devices: ReadonlySet<string>): number =>
+		Math.min(...[...devices].map((d) => release.devices.indexOf(d)).filter((i) => i >= 0));
+	return [...families]
+		.map(([code, f]) => ({ code, label: f.label, devices: [...f.devices], newest: newest(f.devices) }))
+		.toSorted((a, b) => a.newest - b.newest || (a.code < b.code ? -1 : a.code > b.code ? 1 : 0))
+		.map((f) => ({ code: f.code, name: modemFamilyName(platform, f.code, f.label), devices: f.devices }));
+}
+
+/** How each iOS build stands among the others, which every iOS build's devices and modems decide. */
+async function iosStanding(
+	db: IndexDb,
+): Promise<
+	(row: ReleaseRow) => Pick<Extract<ListedRelease, { readonly platform: "ios" }>, "general" | "modemsBefore">
+> {
+	const [builds, shipped] = await Promise.all([releaseDevices(db, "ios"), shippedModems(db, "ios", null)]);
+	const families = new Map(builds.map((b) => [b.id, familiesOf("ios", b, shipped)]));
+	return (row) => {
+		const general = generalBuild(row, builds);
+		const before = comparedWith("ios", builds, row.id)
+			.map((id) => families.get(id) ?? [])
+			.find((f) => f.length > 0);
+		return {
+			general,
+			modemsBefore:
+				before === undefined
+					? familiesOf("ios", row, shipped)
+					: general
+						? before
+						: before.filter((f) => f.devices.some((d) => row.devices.includes(d))),
+		};
+	};
+}
+
 async function withFamilies(
 	db: IndexDb,
 	platform: ReleasePlatform,
 	rows: readonly ReleaseRow[],
 ): Promise<ListedRelease[]> {
-	const shipped = v.parse(
-		shippedModemsSchema,
-		await db.all(sql`SELECT m.release, m.family, ${familyLabel(sql`m.family`)} AS label, m.devices FROM ${modems} m
-      WHERE m.platform = ${platform} AND m.release IN (SELECT value FROM json_each(${JSON.stringify(rows.map((r) => r.id))}))
-      ORDER BY m.release, m.name, m.devices`),
-	);
-	return rows.map((row) => {
-		const families = new Map<string, { readonly label: string | null; readonly devices: Set<string> }>();
-		for (const m of shipped.filter((s) => s.release === row.id)) {
-			const family = families.get(m.family) ?? { label: m.label, devices: new Set<string>() };
-			for (const d of m.devices) family.devices.add(d);
-			families.set(m.family, family);
-		}
-		// A family none of whose devices the release lists sorts last.
-		const newest = (devices: ReadonlySet<string>): number =>
-			Math.min(...[...devices].map((d) => row.devices.indexOf(d)).filter((i) => i >= 0));
-		return {
-			...releaseOfRow(row),
-			modemFamilies: [...families]
-				.map(([code, f]) => ({ code, label: f.label, devices: [...f.devices], newest: newest(f.devices) }))
-				.toSorted((a, b) => a.newest - b.newest || (a.code < b.code ? -1 : a.code > b.code ? 1 : 0))
-				.map((f) => ({
-					code: f.code,
-					name: modemFamilyName(row.platform, f.code, f.label),
-					devices: f.devices,
-				})),
-		};
+	const [shipped, standing] = await Promise.all([
+		shippedModems(
+			db,
+			platform,
+			rows.map((r) => r.id),
+		),
+		platform === "ios" ? iosStanding(db) : null,
+	]);
+	return rows.map((row): ListedRelease => {
+		const header = releaseOfRow(row);
+		const modemFamilies = familiesOf(platform, row, shipped);
+		if (header.platform !== "ios") return { ...header, modemFamilies };
+		if (standing === null) throw new Error(`${row.id}: an iOS build listed as ${platform}'s`);
+		return { ...header, modemFamilies, ...standing(row) };
 	});
 }
 
@@ -259,26 +320,29 @@ export async function releaseOf(
 	return row === undefined ? undefined : (await withFamilies(db, platform, [row]))[0];
 }
 
-/** The releases either side of `id` by version: the one its changes are against, and the one whose changes are against it. */
-export async function neighbours(
-	db: IndexDb,
-	platform: ReleasePlatform,
-	id: string,
-): Promise<{ readonly previous: string | null; readonly next: string | null }> {
-	const ordered = (
-		await db
-			.select({
-				id: releases.id,
-				version: releases.version,
-				patch: releases.patch,
-				released: releases.released,
-			})
-			.from(releases)
-			.where(eq(releases.platform, platform))
-	).toSorted(compareReleases);
-	const at = ordered.findIndex((r) => r.id === id);
-	if (at < 0) return { previous: null, next: null };
-	return { previous: ordered[at - 1]?.id ?? null, next: ordered[at + 1]?.id ?? null };
+/** A platform's releases as judging one among the others reads them: what orders each, and its devices. */
+export async function releaseDevices(db: IndexDb, platform: ReleasePlatform): Promise<ReleaseDevices[]> {
+	return db
+		.select({
+			id: releases.id,
+			version: releases.version,
+			patch: releases.patch,
+			released: releases.released,
+			devices: releases.devices,
+		})
+		.from(releases)
+		.where(eq(releases.platform, platform));
+}
+
+/** The release `id`'s changes are against. */
+export async function previousOf(db: IndexDb, platform: ReleasePlatform, id: string): Promise<string | null> {
+	return previousRelease(platform, await releaseDevices(db, platform), id);
+}
+
+/** Whether no release of its platform is newer than `id` by version. */
+export async function isNewestRelease(db: IndexDb, platform: ReleasePlatform, id: string): Promise<boolean> {
+	const held = await releaseDevices(db, platform);
+	return held.toSorted(compareReleases).at(-1)?.id === id;
 }
 
 /** A platform's releases, oldest first: what re-deriving the platform derives the changes of. */

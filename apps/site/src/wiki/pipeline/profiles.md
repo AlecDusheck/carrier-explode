@@ -5,7 +5,7 @@ description: "How this site turns an iOS bundle, a Pixel .pb file or a Galaxy pa
 updated: 2026-10-06
 ---
 
-A **profile** is one carrier file's settings in a shape every platform shares: an iOS [carrier bundle](/wiki/ios/carrier-bundle), a Pixel [CarrierSettings](/wiki/android/carrier-settings) file or a Galaxy [carrier pack](/wiki/samsung/carrier-pack), each read into the same fields. Pages and the API compare carriers across platforms through profiles, and show each file's own settings through them too.
+A *profile* is one carrier file's settings in a shape every platform shares: an iOS [carrier bundle](/wiki/ios/carrier-bundle), a Pixel [CarrierSettings](/wiki/android/carrier-settings) file or a Galaxy [carrier pack](/wiki/samsung/carrier-pack), each read into the same fields. Pages and the API compare carriers across platforms through profiles, and show each file's own settings through them too.
 
 ## Fields
 
@@ -25,7 +25,7 @@ A profile has no version; identical bytes shipped under several versions or buil
 
 ## Concepts
 
-A **concept** is a setting that means the same on every platform: VoLTE, 5G Standalone, Wi-Fi Calling, an MMS size limit. There are 98, in 15 groups (`packages/schema/src/concepts.ts`). Each platform has a reader per concept, and a profile records for each concept one of:
+A *concept* is a setting that means the same on every platform: VoLTE, 5G Standalone, Wi-Fi Calling, an MMS size limit. There are 98, in 15 groups (`packages/schema/src/concepts.ts`). Each platform has a reader per concept, and a profile records for each concept one of:
 
 | Value | Meaning                                                          |
 | ----- | ---------------------------------------------------------------- |

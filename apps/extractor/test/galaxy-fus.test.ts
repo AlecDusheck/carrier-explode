@@ -3,6 +3,7 @@ import { BurstRefusal, failureOf, permanent } from "../src/errors.ts";
 import { FusError, FusHttpError, FusRefusal, FusSession, type Inform } from "../src/galaxy/fus.ts";
 import { reaskDue } from "../src/galaxy/sales-codes.ts";
 import { ranged } from "../src/galaxy/firmware.ts";
+import { productionTuning } from "./wrangler.ts";
 
 const fw = { model: "SM-X", region: "XAA", version: "A/B/C/D" };
 const inform: Inform = {
@@ -34,10 +35,26 @@ afterEach(() => {
 	vi.unstubAllGlobals();
 });
 
+const answering = async (status: number): Promise<unknown> => {
+	vi.stubGlobal("fetch", async (): Promise<Response> => new Response("Access Denied", { status }));
+	return new FusSession(productionTuning.ENDPOINTS.fus).inform(fw).catch((e: unknown) => e);
+};
+
+const informAnswering = async (status: string): Promise<unknown> => {
+	vi.stubGlobal(
+		"fetch",
+		async (): Promise<Response> =>
+			new Response(`<FUSMsg><FUSBody><Results><Status>${status}</Status></Results></FUSBody></FUSMsg>`, {
+				headers: { nonce: "AAAAAAAAAAAAAAAA" },
+			}),
+	);
+	return new FusSession(productionTuning.ENDPOINTS.fus).inform(fw).catch((e: unknown) => e);
+};
+
 describe("FUS downloads", () => {
 	it("renews a lapsed authorization once for every download refused with it", async () => {
 		const server = fus(["AAAAAAAAAAAAAAAA", "BBBBBBBBBBBBBBBB"]);
-		const session = new FusSession();
+		const session = new FusSession(productionTuning.ENDPOINTS.fus);
 		await session.initDownload(fw, inform);
 		const bodies = await Promise.all([session.download(0, 16), session.download(16, 32)]);
 		expect(
@@ -47,10 +64,6 @@ describe("FUS downloads", () => {
 	});
 
 	it("calls a 403 a burst refusal, and any other HTTP error final, each with the start of its body", async () => {
-		const answering = async (status: number): Promise<unknown> => {
-			vi.stubGlobal("fetch", async (): Promise<Response> => new Response("Access Denied", { status }));
-			return new FusSession().inform(fw).catch((e: unknown) => e);
-		};
 		const blocked = await answering(403);
 		expect(blocked).toBeInstanceOf(BurstRefusal);
 		expect(String(blocked)).toMatch(/HTTP 403 .*: Access Denied$/);
@@ -62,16 +75,6 @@ describe("FUS downloads", () => {
 	});
 
 	it("tells a firmware FUS does not serve (S01) from any other failed answer, and asks it again after 30 days", async () => {
-		const informAnswering = async (status: string): Promise<unknown> => {
-			vi.stubGlobal(
-				"fetch",
-				async (): Promise<Response> =>
-					new Response(`<FUSMsg><FUSBody><Results><Status>${status}</Status></Results></FUSBody></FUSMsg>`, {
-						headers: { nonce: "AAAAAAAAAAAAAAAA" },
-					}),
-			);
-			return new FusSession().inform(fw).catch((e: unknown) => e);
-		};
 		expect(await informAnswering("S01")).toBeInstanceOf(FusRefusal);
 		const other = await informAnswering("408");
 		expect(other).toBeInstanceOf(FusError);
@@ -82,7 +85,7 @@ describe("FUS downloads", () => {
 
 	it("fails when the renewal brings no new nonce", async () => {
 		fus(["AAAAAAAAAAAAAAAA"]);
-		const session = new FusSession();
+		const session = new FusSession(productionTuning.ENDPOINTS.fus);
 		await session.initDownload(fw, inform);
 		await expect(session.download(0, 16)).rejects.toThrow(/no new nonce/);
 	});

@@ -35,26 +35,34 @@ import {
 } from "#lib/feature-matrix.ts";
 import type { Ver } from "#lib/types.ts";
 import { cached, perRequest } from "./cache";
-import { resolve } from "./catalog";
+import { releasesOf, resolve } from "./catalog";
 import { db, everyPage, indexVersion } from "./db";
 import { getCarriers, getCountryCarriers, type ListEntry } from "./lists";
 import { modelChoices } from "./phones";
 import { profileAt } from "./profiles";
 import { overridePlistOf } from "./apple/phones";
+import { readAgainst } from "#lib/apple/phones.ts";
 
-/** A phone a features page can show. `covered`: its states come from at least half as many sources as its platform's best-covered phone. */
-export type FeaturePhone = ShownDevice & { readonly covered: boolean };
+/**
+ * A phone a features page can show. `standIn`: pages may open on it when no phone is named, as its states come from at
+ * least half as many sources as its platform's best-covered phone and, an iPhone, the build everyone gets ships to it.
+ */
+export type FeaturePhone = ShownDevice & { readonly standIn: boolean };
 
 /** Every platform's phones that read phone states from some carrier, each platform's newest first. */
 export const featurePhones = perRequest(async (): Promise<FeaturePhone[]> =>
-	cached(`feature-phones:v1:${await indexVersion()}`, async () => {
-		const d = await db();
+	cached(`feature-phones:v2:${await indexVersion()}`, async () => {
+		const [d, everyones] = await Promise.all([db(), releasesOf("ios").then(readAgainst)]);
 		const platforms = await Promise.all(
 			RELEASE_PLATFORMS.map(async (p) => {
 				const [phones, counts] = await Promise.all([statedDevices(d, p), statedSourceCounts(d, p)]);
 				const best = Math.max(0, ...counts.values());
 				return phones.map((phone) =>
-					Object.assign(phone, { covered: (counts.get(phone.code) ?? 0) * 2 >= best }),
+					Object.assign(phone, {
+						standIn:
+							(counts.get(phone.code) ?? 0) * 2 >= best &&
+							(p !== "ios" || (everyones?.devices.includes(phone.code) ?? false)),
+					}),
 				);
 			}),
 		);
@@ -70,7 +78,7 @@ export const featureModels = perRequest(async (): Promise<ModelChoice[]> => {
 			modelChoices(
 				p,
 				phones.filter((phone) => phone.platform === p),
-				(name) => name,
+				(phone) => phone.name,
 				p,
 			),
 		),
@@ -81,7 +89,7 @@ export const featureModels = perRequest(async (): Promise<ModelChoice[]> => {
 /** The platform whose newest phone a features page shows when none is named. */
 const FIRST_PLATFORM = "ios" satisfies ReleasePlatform;
 
-/** The phone a features page is for: the one named, else the newest covered iPhone, else the newest covered phone the feature is on. */
+/** The phone a features page is for: the one named, else the newest stand-in iPhone, else the newest stand-in phone the feature is on. */
 export async function featurePhone(
 	named: string | undefined,
 	slug: FeatureSlug | undefined,
@@ -89,7 +97,7 @@ export async function featurePhone(
 	const phones = await featurePhones();
 	const platforms = slug === undefined ? RELEASE_PLATFORMS : (featurePage(slug)?.platforms ?? []);
 	const fallback = phones
-		.filter((p) => p.covered && platforms.includes(p.platform))
+		.filter((p) => p.standIn && platforms.includes(p.platform))
 		.toSorted(
 			(a, b) =>
 				Number(b.platform === FIRST_PLATFORM) - Number(a.platform === FIRST_PLATFORM) ||
@@ -213,7 +221,7 @@ export const getFeatureMatrix = perRequest(async (phoneId: string): Promise<Feat
 	}),
 );
 
-/** What a country's carriers give its platform's newest covered phone, or the one named. */
+/** What a country's carriers give its platform's newest stand-in phone, or the one named. */
 export async function getCountryMatrix(
 	platform: ReleasePlatform,
 	iso: string,
@@ -240,14 +248,14 @@ export type SourceFeatures =
 			readonly keys: Readonly<Record<string, readonly string[]>>;
 	  };
 
-/** The newest of `candidates` with phone states; with none named, the platform's newest covered phone. */
+/** The newest of `candidates` with phone states; with none named, the platform's newest stand-in phone. */
 async function treePhone(
 	platform: ReleasePlatform,
 	candidates: readonly string[],
 ): Promise<FeaturePhone | null> {
 	const phones = (await featurePhones()).filter((p) => p.platform === platform);
 	return (
-		(candidates.length ? phones.find((p) => candidates.includes(p.code)) : phones.find((p) => p.covered)) ??
+		(candidates.length ? phones.find((p) => candidates.includes(p.code)) : phones.find((p) => p.standIn)) ??
 		null
 	);
 }

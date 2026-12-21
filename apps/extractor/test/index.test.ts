@@ -426,21 +426,21 @@ describe("the Index, one Pixel's record at a time", () => {
 	});
 });
 
-describe("the index queue's consumer", () => {
-	const env = (): QueueEnv & {
-		readonly INDEX_QUEUE: MemQueue<IndexMessage>;
-		readonly PURGE_QUEUE: MemQueue<object>;
-	} => ({
-		DB: d1,
-		BUCKET: bucket,
-		INDEX_QUEUE: new MemQueue(),
-		PURGE_QUEUE: new MemQueue(),
-		PURGE_ORIGINS: ["https://site"],
-		PURGE_TOKEN: "t",
-		INDEX_BATCH: productionTuning.INDEX_BATCH,
-		SETTLE_DELAY_S: productionTuning.SETTLE_DELAY_S,
-	});
+const env = (): QueueEnv & {
+	readonly INDEX_QUEUE: MemQueue<IndexMessage>;
+	readonly PURGE_QUEUE: MemQueue<object>;
+} => ({
+	DB: d1,
+	BUCKET: bucket,
+	INDEX_QUEUE: new MemQueue(),
+	PURGE_QUEUE: new MemQueue(),
+	PURGE_ORIGINS: ["https://site"],
+	PURGE_TOKEN: "t",
+	INDEX_BATCH: productionTuning.INDEX_BATCH,
+	SETTLE_DELAY_S: productionTuning.SETTLE_DELAY_S,
+});
 
+describe("the index queue's consumer", () => {
 	it("queues only the chain a message hands on, never a record again", async () => {
 		const e = env();
 		const kinds: string[] = [];
@@ -570,11 +570,17 @@ describe("a feed's devices", () => {
 	});
 });
 
+const carrierOf = async (k: SourceKey): Promise<string | null | undefined> =>
+	(await sourceOf(db, k))?.carrier;
+
+const derived = async (): Promise<unknown[]> =>
+	Object.entries(await dump()).flatMap(([t, rows]) =>
+		["sources", "entries", "settings", "concepts", "phone_states", "changes"].includes(t) ? [rows] : [],
+	);
+
 describe("reindexing", () => {
 	it("links again by a link rule added since, though no source's identity changed", async () => {
 		await index(ios(NEWER.id));
-		const carrierOf = async (k: SourceKey): Promise<string | null | undefined> =>
-			(await sourceOf(db, k))?.carrier;
 		expect(await carrierOf(ATT)).not.toBe(await carrierOf(TMO));
 		const rule = d1
 			.prepare("INSERT INTO links (a, b, rule, why) VALUES (?, ?, 'link', 'test')")
@@ -616,10 +622,6 @@ describe("reindexing", () => {
 		// A record indexed as its unit would derives ATT, whose head is NEWER's att2.
 		await expect(index(ios(OLDER.id))).rejects.toThrow(/missing/);
 
-		const derived = async (): Promise<unknown[]> =>
-			Object.entries(await dump()).flatMap(([t, rows]) =>
-				["sources", "entries", "settings", "concepts", "phone_states", "changes"].includes(t) ? [rows] : [],
-			);
 		const before = await derived();
 		const first = await indexUnit(ctx, { kind: "reindex", platform: "ios", after: null });
 		expect(first.next).toEqual({ kind: "reindex", platform: "ios", after: keys.release("ios", OLDER.id) });

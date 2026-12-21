@@ -30,7 +30,7 @@
     ...(file ? { path: file } : {}),
   })}
   {#if cmp.by !== "native" || cmp.family !== "apple" || !cmp.a || !cmp.diff}
-    <p class="dimtext">Nothing older to compare against.</p>
+    <p class="dimtext">No earlier version.</p>
   {:else}
     {@const before = cmp.a.entry.slug}
     {#if file}
@@ -40,7 +40,7 @@
       </div>
     {:else}
       {#if !cmp.diff.files.some((f) => !routineReason(f, true))}
-        <p class="note"><b>No change</b> in carrier.plist or any other file every phone reads.</p>
+        <p class="note"><b>No change</b> to shared files.</p>
       {/if}
       {@const phones = await getPhoneChanges({ ...verArgs(at), ...(against ? { against } : {}) })}
       {#if phones?.length}<PhoneChanges changes={phones} />{/if}

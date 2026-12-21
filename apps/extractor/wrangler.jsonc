@@ -150,6 +150,20 @@
 					"https://carrier-explode-site-dev.simplyalec.workers.dev",
 					"https://carrier-explode-api-dev.simplyalec.workers.dev",
 				],
+				"ENDPOINTS": {
+					"ipswMe": "https://api.ipsw.me/v4/",
+					"appleDb": "https://api.appledb.dev/",
+					"appleOtaManifest": "https://itunes.apple.com/WebObjects/MZStore.woa/wa/com.apple.jingle.appserver.client.MZITunesClientCheck/version",
+					"playDevices": "https://storage.googleapis.com/play_public/supported_devices.csv",
+					"galaxyVersions": "https://fota-cloud-dn.ospserver.net/firmware/",
+					"fus": {
+						"server": "https://neofussvr.sslcs.cdngc.net/",
+						"download": "http://cloud-neofussvr.samsungmobile.com/NF_SmartDownloadBinaryForMass.do",
+					},
+					"pixelOtaPage": "https://developers.google.com/android/ota",
+					"pixelBuildNumbers": "https://source.android.com/docs/setup/reference/build-numbers",
+					"pixelUpdateService": "https://www.googleapis.com/experimentsandconfigs/v1/getExperimentsAndConfigs?r=6&c=1",
+				},
 				"LABELLER": {
 					"gateway": "default",
 					"provider": "exa",
@@ -326,6 +340,21 @@
 				"CONTAINER_SHARE": { "ios-build": 3, "galaxy-build": 3 },
 				// The readers' origins, each purged at PURGE_PATH with the PURGE_TOKEN secret both readers hold.
 				"PURGE_ORIGINS": ["https://carrierexplode.com", "https://api.carrierexplode.com"],
+				// The outside services the feeds and builds read (src/env.ts); FUS's are passed on to the container's galaxy.ap job.
+				"ENDPOINTS": {
+					"ipswMe": "https://api.ipsw.me/v4/",
+					"appleDb": "https://api.appledb.dev/",
+					"appleOtaManifest": "https://itunes.apple.com/WebObjects/MZStore.woa/wa/com.apple.jingle.appserver.client.MZITunesClientCheck/version",
+					"playDevices": "https://storage.googleapis.com/play_public/supported_devices.csv",
+					"galaxyVersions": "https://fota-cloud-dn.ospserver.net/firmware/",
+					"fus": {
+						"server": "https://neofussvr.sslcs.cdngc.net/",
+						"download": "http://cloud-neofussvr.samsungmobile.com/NF_SmartDownloadBinaryForMass.do",
+					},
+					"pixelOtaPage": "https://developers.google.com/android/ota",
+					"pixelBuildNumbers": "https://source.android.com/docs/setup/reference/build-numbers",
+					"pixelUpdateService": "https://www.googleapis.com/experimentsandconfigs/v1/getExperimentsAndConfigs?r=6&c=1",
+				},
 				"LABELLER": {
 					"gateway": "default",
 					"provider": "exa",

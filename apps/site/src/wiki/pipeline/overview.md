@@ -5,7 +5,7 @@ description: "The pipeline end to end: feeds checked on a schedule, one Workflow
 updated: 2026-10-07
 ---
 
-**carrier-explode** is three Cloudflare Workers over one R2 bucket and one D1 database. The **extractor** finds new builds and carrier files, extracts them into the bucket (`carrier-explode-ingest`) and indexes them into the database (`carrier-explode-index`). The **site** and the **API** only read.
+*carrier-explode* is three Cloudflare Workers over one R2 bucket and one D1 database. The *extractor* finds new builds and carrier files, extracts them into the bucket (`carrier-explode-ingest`) and indexes them into the database (`carrier-explode-index`). The *site* and the *API* only read.
 
 ## Flow
 
@@ -18,7 +18,7 @@ updated: 2026-10-07
 | Purge          | the purge queue's consumer        |                                     | each reader's cache dropped                   |
 | Pages, API     | site and API Workers              | D1 rows, R2 objects                 | nothing                                       |
 
-A **unit** is the smallest thing ingested on its own: an iOS build, one Pixel's OTA of one build, one Galaxy firmware, or one snapshot of an OTA feed. Its Workflow instance is named after it (`galaxy-build-S942UOYN4BZID`), so it is never started twice. A unit is **held** once its record is in the bucket; planning compares a feed against R2 key listings, not D1. The record is written last, so a failed unit is planned again by the next check.
+A *unit* is the smallest thing ingested on its own: an iOS build, one Pixel's OTA of one build, one Galaxy firmware, or one snapshot of an OTA feed. Its Workflow instance is named after it (`galaxy-build-S942UOYN4BZID`), so it is never started twice. A unit is *held* once its record is in the bucket; planning compares a feed against R2 key listings, not D1. The record is written last, so a failed unit is planned again by the next check.
 
 ## Pipelines
 

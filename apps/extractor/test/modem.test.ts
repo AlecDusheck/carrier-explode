@@ -201,6 +201,8 @@ const sim = (mccMnc: string): Parameters<typeof ueCapIndexes>[0][number] => ({
 	preferredApn: null,
 });
 
+const hex = (name: string): string => crc32(ascii(name)).toString(16).padStart(8, "0");
+
 describe("shannon", () => {
 	const CC = "firmware/carrierconfig";
 	const UE = "firmware/uecapconfig";
@@ -223,7 +225,6 @@ describe("shannon", () => {
 
 	/** Defines the confseq fixtures' items and a plmn_mapping layer's. */
 	const modemBin = fixture("decode-shannon", "modem-registry.bin");
-	const hex = (name: string): string => crc32(ascii(name)).toString(16).padStart(8, "0");
 	const modem = tensorFs("g5400c-1", { "images/g5400c-1/modem.bin": modemBin });
 	const vendor = {
 		[`${CC}/cfg.db`]: fixture("decode-shannon", "cfg.db"),

@@ -207,6 +207,11 @@ const segment = (items: number[][]): Uint8Array =>
 		...items.flat(),
 	]);
 
+const test = (text: string): number[] => {
+	const t = [...new TextEncoder().encode(text), 0];
+	return [1, ...u16(2), ...u16(10), 2, ...u16(t.length), ...t];
+};
+
 describe("MCFG items", () => {
 	it("frames file items of types 8, 23 and 27 with a u32 data length, and any item its fields do not fill as other", () => {
 		const xml = [...new TextEncoder().encode("<a/>")];
@@ -229,10 +234,6 @@ describe("MCFG items", () => {
 	});
 
 	it("reads a type 12 group: a branch per GID1 test, an else and its end", () => {
-		const test = (text: string): number[] => {
-			const t = [...new TextEncoder().encode(text), 0];
-			return [1, ...u16(2), ...u16(10), 2, ...u16(t.length), ...t];
-		};
 		const img = segment([
 			item(12, 0xff, [0, 1, 0, 0, ...test("0 53FF")]),
 			nvItem(0x19, 71, [7, 0x41]),

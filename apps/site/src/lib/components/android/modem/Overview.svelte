@@ -26,13 +26,13 @@
     {#if fw}
       <h2 class="package mono">{fw.modem.firmware}</h2>
       {@const shown = fw.configs.find((c) => c.sha === chosen)}
-      {#if chosen !== null && !shown}<div class="banner">This firmware carries no configuration <span class="mono">{chosen}</span>.</div>{/if}
+      {#if chosen !== null && !shown}<div class="banner">No configuration <span class="mono">{chosen}</span>.</div>{/if}
       {#if fw.configs.length}
         <div class="choice">
           <Picker label="Configuration" items={fw.configs} selected={shown} key={(c) => c.sha} {option} href={(c) => configHref(platform, build, modem, c.sha)} search={(c) => `${c.label} ${c.name ?? ""}`} />
         </div>
       {:else}
-        <p class="dimtext note">This firmware carries no configuration.</p>
+        <p class="dimtext note">No configuration.</p>
       {/if}
       {#if shown}
         {@const head = await getModemHead(shown.sha)}
@@ -41,7 +41,7 @@
             {#if onBase}<a href={configHref(platform, build, modem, shown.sha)}>Own layers</a> · <b>Base layers</b>{:else}<b>Own layers</b> · <a href={baseHref(platform, build, modem, shown.sha)}>Base layers</a>{/if}
           </p>
         {:else if onBase}
-          <div class="banner"><span class="mono">{shown.label}</span> is built on no base layers.</div>
+          <div class="banner"><span class="mono">{shown.label}</span> has no base layers.</div>
         {/if}
         {@const sha = onBase && head.base ? head.base : shown.sha}
         <ModemConfigView ref={{ kind: "stored", sha }} head={sha === shown.sha ? head : await getModemHead(sha)} />

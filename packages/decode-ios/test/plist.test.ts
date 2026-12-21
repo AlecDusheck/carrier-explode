@@ -410,6 +410,12 @@ function survives(fn: () => unknown): void {
 
 describe("binary plist: malformed and hostile input", () => {
 	const real = fixture("manifest.bplist");
+	const keepTrailer = (bodyLen: number) => {
+		const out = new Uint8Array(bodyLen + 32);
+		out.set(real.subarray(0, bodyLen));
+		out.set(real.subarray(real.length - 32), bodyLen);
+		return out;
+	};
 
 	it("rejects buffers too small to hold a trailer", () => {
 		expect(() => parseBinaryPlist(new Uint8Array())).toThrow(/bplist too short/);
@@ -424,12 +430,6 @@ describe("binary plist: malformed and hostile input", () => {
 	});
 
 	it("does not hang when the body is truncated but the trailer is kept", () => {
-		const keepTrailer = (bodyLen: number) => {
-			const out = new Uint8Array(bodyLen + 32);
-			out.set(real.subarray(0, bodyLen));
-			out.set(real.subarray(real.length - 32), bodyLen);
-			return out;
-		};
 		for (const bodyLen of [8, 64, 1000, Math.floor(real.length / 2), real.length - 4000]) {
 			survives(() => parseBinaryPlist(keepTrailer(bodyLen)));
 		}

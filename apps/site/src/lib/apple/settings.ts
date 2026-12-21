@@ -19,7 +19,7 @@ const SETTING_GROUPS: Array<[string, string[]]> = [
 	],
 	// The keys behind the Cellular switches in Settings, and what they default to; from the keys bundles actually set.
 	[
-		"Cellular: 5G, LTE, calling and roaming",
+		"Cellular: 5G, LTE, Calling and Roaming",
 		[
 			"Show5GSwitch",
 			"Enable5GAutoByDefault",
@@ -98,7 +98,7 @@ const SETTING_GROUPS: Array<[string, string[]]> = [
 		],
 	],
 	[
-		"Emergency and alerts",
+		"Emergency and Alerts",
 		[
 			"CellBroadcast",
 			"EmergencyCalling",
@@ -111,7 +111,7 @@ const SETTING_GROUPS: Array<[string, string[]]> = [
 		],
 	],
 	[
-		"Presentation and policy",
+		"Presentation and Policy",
 		[
 			"StatusBarImages",
 			"Services",

@@ -31,7 +31,7 @@
     <table class="grid fit">
       <tbody>
         <tr><td class="k mono">canonical_name</td><td class="mono">{file.canonicalName}</td></tr>
-        <tr><td class="k mono">version</td><td class="mono">{file.version ?? "unset: a part of others.pb takes others.pb's"}</td></tr>
+        <tr><td class="k mono">version</td><td class="mono">{file.version ?? "unset: others.pb's"}</td></tr>
       </tbody>
     </table>
     <TreeToolbar state={tree} label="filter the file" />
@@ -52,7 +52,6 @@
       </fieldset>
     {/if}
   {:else if file.kind === "vendor"}
-    <p class="dimtext note">Opaque to Android: read only by the vendor client it is named for.</p>
     <pre class="code hex">{hexDump(file.hex, true)}</pre>
   {:else}
     <SelectedBy rules={file.rules} list={file} />

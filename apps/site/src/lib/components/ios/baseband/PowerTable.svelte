@@ -29,8 +29,7 @@
 {/snippet}
 
 <fieldset class="hgroup" id="power">
-  <legend>Power: A-MPR network signalling</legend>
-  <p class="dimtext note">pt.mbn NV 64628: the NS value signalled per LTE band, without and with carrier aggregation, by MCC.</p>
+  <legend>A-MPR Network Signalling</legend>
   <div class="filters">
     {#if tables.length > 1}
       <label class="lbl">
@@ -70,7 +69,7 @@
             </tr>
           {/each}
         {:else}
-          <tr><td colspan="4" class="dimtext">No group matches.</td></tr>
+          <tr><td colspan="4" class="dimtext">No match.</td></tr>
         {/each}
       </tbody>
     </table>

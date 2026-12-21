@@ -10,12 +10,12 @@ updated: 2026-10-02
   import Setting from "#lib/components/wiki/Setting.svelte";
 </script>
 
-**Bundle selection** is how iOS decides which [carrier bundle](/wiki/ios/carrier-bundle) applies to a SIM, and which settings from it apply to a particular phone. It is done by CommCenter. Several layers end up contributing to the settings a phone runs with:
+*Bundle selection* is how iOS decides which [carrier bundle](/wiki/ios/carrier-bundle) applies to a SIM, and which settings from it apply to a particular phone. It is done by CommCenter. Several layers end up contributing to the settings a phone runs with:
 
-1. the **carrier bundle** picked for the SIM
-2. an **MVNO configuration** inside that bundle, if the SIM matches one
-3. the **overrides file** for the phone's board, if the bundle has one
-4. the **country bundle** for the network the phone is on
+1. the *carrier bundle* picked for the SIM
+2. an *MVNO configuration* inside that bundle, if the SIM matches one
+3. the *overrides file* for the phone's board, if the bundle has one
+4. the *country bundle* for the network the phone is on
 
 The order in which 2 and 3 are applied when both match is ???.
 

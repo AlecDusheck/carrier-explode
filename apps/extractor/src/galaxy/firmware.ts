@@ -9,6 +9,7 @@ import { createInflateRaw } from "node:zlib";
 
 import { concatBytes } from "@carrier-explode/binary";
 import { openZip, type RangeSource, type RemoteZip, type ZipEntry } from "@carrier-explode/firmware";
+import type { FusEndpoints } from "./ap.ts";
 import { builtOn, enc4Key, FusError, FusSession, type FirmwareRef, type Inform } from "./fus.ts";
 
 const BLOCK = 16;
@@ -108,8 +109,8 @@ export interface OpenedFirmware {
 }
 
 /** The firmware FUS serves for `ref`, opened; fails if FUS serves another build. */
-export async function openGalaxyFirmware(ref: GalaxyRef): Promise<OpenedFirmware> {
-	const fus = new FusSession();
+export async function openGalaxyFirmware(ref: GalaxyRef, endpoints: FusEndpoints): Promise<OpenedFirmware> {
+	const fus = new FusSession(endpoints);
 	const inform = await fus.inform(ref);
 	const build = inform.version.split("/")[1];
 	if (build !== ref.build)

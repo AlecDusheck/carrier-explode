@@ -5,7 +5,7 @@ description: "Default.bundle - the fallback carrier bundle, and the 18 MB of ale
 updated: 2026-10-02
 ---
 
-**Default.bundle** is the carrier bundle every iPhone has whatever SIM is in it. Its `carrier.plist` holds fallback settings, and the bundle also carries a lot of data that has nothing to do with any one carrier. Unpacked it is 18 MB, by far the largest bundle; most of that is emergency alert sounds.
+*Default.bundle* is the carrier bundle every iPhone has whatever SIM is in it. Its `carrier.plist` holds fallback settings, and the bundle also carries a lot of data that has nothing to do with any one carrier. Unpacked it is 18 MB, by far the largest bundle; most of that is emergency alert sounds.
 
 It is only shipped inside iOS images, in `/System/Library/Carrier Bundles/iPhone/Default.bundle`, and is not in the [manifest](/wiki/ios/carrier-bundle-manifest).
 

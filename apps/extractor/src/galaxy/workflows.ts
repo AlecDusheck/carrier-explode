@@ -10,9 +10,10 @@ import { apJob, cp, csc, release } from "./build.ts";
 export class GalaxyBuildWorkflow extends UnitWorkflow {
 	protected async extract(payload: unknown, r: UnitRun): Promise<readonly IndexMessage[]> {
 		const fw = v.parse(PIPELINES["galaxy-build"].params, payload);
-		const cscText = await refusableStep(r, "csc", () => csc(fw, r.unit));
-		const cpText = await refusableStep(r, "cp", () => cp(fw, r.unit));
-		const apText = await containerStep(r, "ap", apJob(fw, cscText));
+		const { fus } = r.env.ENDPOINTS;
+		const cscText = await refusableStep(r, "csc", () => csc(fw, fus, r.unit));
+		const cpText = await refusableStep(r, "cp", () => cp(fw, fus, r.unit));
+		const apText = await containerStep(r, "ap", apJob(fw, fus, cscText));
 		return finish(r, "release", async () => {
 			await release(fw, cscText, cpText, apText, r.unit);
 			return [{ kind: "release", release: { platform: "samsung", id: [fw.build] } }];

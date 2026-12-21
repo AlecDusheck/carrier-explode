@@ -5,7 +5,7 @@ description: "The .ipcc file a carrier bundle is shipped in, where Apple hosts t
 updated: 2026-10-02
 ---
 
-An **IPCC** (`.ipcc`, iPhone Carrier Configuration ???) is the file a [carrier bundle](/wiki/ios/carrier-bundle) is shipped in. It is a plain ZIP archive with a single `Payload/` folder:
+An *IPCC* (`.ipcc`, iPhone Carrier Configuration ???) is the file a [carrier bundle](/wiki/ios/carrier-bundle) is shipped in. It is a plain ZIP archive with a single `Payload/` folder:
 
 ```
 Payload/

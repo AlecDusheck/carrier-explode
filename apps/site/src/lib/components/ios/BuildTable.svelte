@@ -8,15 +8,14 @@
 </script>
 
 <fieldset class="hgroup">
-  <legend>iOS builds ({builds.length})</legend>
+  <legend>iOS Builds ({builds.length})</legend>
   <table class="grid">
     <thead><tr><th>iOS</th><th>Build</th><th>Modem packages</th></tr></thead>
     <tbody>
-      {#each builds as b, i (b.id)}
-        <!-- Each row names only the packages that differ from the next older image with any; the oldest only counts. -->
-        {@const before = builds.slice(i + 1).find((x) => x.modemFamilies.length)?.modemFamilies ?? b.modemFamilies}
-        {@const added = b.modemFamilies.filter((f) => !before.some((x) => x.code === f.code))}
-        {@const gone = b.modemFamilies.length ? before.filter((f) => !b.modemFamilies.some((x) => x.code === f.code)) : []}
+      {#each builds as b (b.id)}
+        <!-- Each row names only the packages that differ from what its phones had; the oldest only counts. -->
+        {@const added = b.modemFamilies.filter((f) => !b.modemsBefore.some((x) => x.code === f.code))}
+        {@const gone = b.modemFamilies.length ? b.modemsBefore.filter((f) => !b.modemFamilies.some((x) => x.code === f.code)) : []}
         <tr>
           <td class="k"><a class="picker-opt" href={buildHref(b.platform, b.id)}><VersionMark platform={b.platform} version={b.version} />{releaseLabel(b)}</a></td>
           <td class="mono">{b.id}</td>
@@ -31,7 +30,7 @@
           </td>
         </tr>
       {:else}
-        <tr><td colspan="3" class="dimtext">No images held.</td></tr>
+        <tr><td colspan="3" class="dimtext">No builds.</td></tr>
       {/each}
     </tbody>
   </table>

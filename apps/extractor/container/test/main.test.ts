@@ -3,12 +3,12 @@
 
 import { execFileSync, spawn } from "node:child_process";
 import { once } from "node:events";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 
 import { expect, it } from "vitest";
 
-const BUILD = fileURLToPath(new URL("../build.mjs", import.meta.url));
-const MAIN = fileURLToPath(new URL("../dist/main.mjs", import.meta.url));
+const BUILD = join(import.meta.dirname, "..", "build.mjs");
+const MAIN = join(import.meta.dirname, "..", "dist", "main.mjs");
 
 it("exits cleanly on SIGTERM", async () => {
 	execFileSync(process.execPath, [BUILD], { stdio: "ignore" });

@@ -5,7 +5,7 @@ description: "The CarrierList protobuf in a Pixel's CarrierSettings: MCC-MNC rul
 updated: 2026-10-04
 ---
 
-**carrier_list.pb** is the file in [CarrierSettings](/wiki/android/carrier-settings) that maps a SIM to a carrier's canonical name, and so to the `<canonical name>.pb` that configures it. Every Pixel in a build has the same one.
+*carrier_list.pb* is the file in [CarrierSettings](/wiki/android/carrier-settings) that maps a SIM to a carrier's canonical name, and so to the `<canonical name>.pb` that configures it. Every Pixel in a build has the same one.
 
 ## Format
 

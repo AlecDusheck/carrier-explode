@@ -17,7 +17,7 @@ import type { ContainerJob } from "../container-protocol.ts";
 import { normWriter, storeNormalized } from "../normalize.ts";
 import { hashed, heldShas, readBytes, storeModemConfigs, type Hashed } from "../store.ts";
 import type { UnitContext } from "../unit.ts";
-import { apOutputSchema, type ApParams } from "./ap.ts";
+import { apOutputSchema, type ApParams, type FusEndpoints } from "./ap.ts";
 import { androidMajor, openGalaxyFirmware } from "./firmware.ts";
 import { carrierPacks, cpModem, GalaxyError } from "./members.ts";
 import type { GalaxyBuild } from "./plan.ts";
@@ -40,8 +40,8 @@ const packKey = (code: string): SourceKey<"samsung"> =>
 	sourceKey({ platform: "samsung", kind: "carrier", name: code });
 
 /** The CSC member streamed: each sales code's conf/ files to tmp/. Returns the build day and each code's omc.info, as JSON text. */
-export async function csc(fw: GalaxyBuild, u: UnitContext): Promise<string> {
-	const { firmware, released } = await openGalaxyFirmware(fw);
+export async function csc(fw: GalaxyBuild, fus: FusEndpoints, u: UnitContext): Promise<string> {
+	const { firmware, released } = await openGalaxyFirmware(fw, fus);
 	const major = androidMajor(firmware);
 	if (major !== fw.major)
 		throw new GalaxyError(`${fw.build}: planned as Android ${fw.major}, its AP member names ${major}`);
@@ -59,8 +59,8 @@ export async function csc(fw: GalaxyBuild, u: UnitContext): Promise<string> {
 const cpOutputSchema = v.array(androidModemSchema);
 
 /** The CP member streamed: its modem configurations stored and normalized. Returns the release's modems, as JSON text. */
-export async function cp(fw: GalaxyBuild, u: UnitContext): Promise<string> {
-	const { firmware } = await openGalaxyFirmware(fw);
+export async function cp(fw: GalaxyBuild, fus: FusEndpoints, u: UnitContext): Promise<string> {
+	const { firmware } = await openGalaxyFirmware(fw, fus);
 	const extracted = await cpModem(firmware);
 	if (extracted === null) return JSON.stringify([] satisfies AndroidModem[]);
 	const w = normWriter(u.bucket);
@@ -74,8 +74,9 @@ export async function cp(fw: GalaxyBuild, u: UnitContext): Promise<string> {
 }
 
 /** The galaxy.ap container job: the IMS operator of each sales code the CSC step found, from the AP member's IMS service. */
-export function apJob(fw: GalaxyBuild, cscText: string): ContainerJob {
+export function apJob(fw: GalaxyBuild, fus: FusEndpoints, cscText: string): ContainerJob {
 	const params: ApParams = {
+		fus,
 		model: fw.model,
 		region: fw.region,
 		version: fw.version,

@@ -10,10 +10,7 @@
 
 <fieldset class="hgroup">
   <legend>Signature</legend>
-  <p class="note">
-    <span class="chip warn">not verified</span>
-    <span class="dimtext">CMS signature, not checked against a trust store.</span>
-  </p>
+  <p class="note"><span class="chip warn">not verified</span></p>
   <table class="grid">
     <tbody>
       {#each sig.signers as s, i (i)}
@@ -34,7 +31,7 @@
       {#if sig.detached || sig.contentType !== "data"}
         <tr>
           <td class="k">Content</td>
-          <td>{sig.contentType}{sig.detached ? ", detached (no content embedded)" : ""}</td>
+          <td>{sig.contentType}{sig.detached ? ", detached" : ""}</td>
         </tr>
       {/if}
       <tr>

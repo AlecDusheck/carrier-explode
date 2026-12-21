@@ -11,6 +11,7 @@ import {
 	parseSourceKey,
 	sourceKey,
 	type Platform,
+	type ReleasePlatform,
 	type SourceKey,
 	type SourceKind,
 } from "@carrier-explode/schema/types";
@@ -42,7 +43,7 @@ export async function putOtaFile(db: IndexDb, file: OtaFileRow): Promise<boolean
 
 type Copied = Pick<typeof copies.$inferSelect, "source" | "line" | "sha" | "version">;
 
-/** The copies one release record or one OTA file holds, as its unit's record states them. A release record covers `lines`: a Pixel's, its device's. */
+/** The copies one release record or one OTA file holds, as its unit's record states them. A release record covers `lines`: a Pixel's, its device's; an iOS build's, the main line and its phones'. */
 export type Holding =
 	| {
 			readonly kind: "release";
@@ -85,6 +86,38 @@ export async function syncCopies(db: IndexDb, holding: Holding): Promise<SourceK
 					}),
 				);
 	return [...new Set(written.map((c) => c.source))].toSorted();
+}
+
+/** The lines each of a platform's releases holds copies on. */
+export async function releaseCopyLines(
+	db: IndexDb,
+	platform: ReleasePlatform,
+): Promise<ReadonlyMap<string, readonly string[]>> {
+	const rows = await db.all(sql`SELECT DISTINCT c.origin AS release, c.line FROM ${copies} c
+    WHERE c.origin_kind = 'release' AND c.origin IN (SELECT id FROM ${releases} WHERE platform = ${platform})`);
+	const lines = new Map<string, string[]>();
+	for (const r of v.parse(v.array(v.object({ release: v.string(), line: v.string() })), rows))
+		lines.set(r.release, [...(lines.get(r.release) ?? []), r.line]);
+	return lines;
+}
+
+/** Moves a release's copies onto `lines`, each content on every one of them. Returns the sources whose copies changed. */
+export async function relineRelease(
+	db: IndexDb,
+	id: string,
+	lines: readonly [string, ...string[]],
+): Promise<SourceKey[]> {
+	const held = await db
+		.selectDistinct({ source: copies.source, sha: copies.sha, version: copies.version, line: copies.line })
+		.from(copies)
+		.where(every(eq(copies.originKind, "release"), eq(copies.origin, id)));
+	const contents = new Map(held.map((c) => [JSON.stringify([c.source, c.sha, c.version]), c]));
+	return syncCopies(db, {
+		kind: "release",
+		id,
+		lines: [...lines, ...new Set(held.flatMap((c) => (lines.includes(c.line) ? [] : [c.line])))],
+		copies: [...contents.values()].flatMap((c) => lines.map((line) => ({ ...c, line }))),
+	});
 }
 
 const releaseFields = {

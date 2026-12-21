@@ -15,7 +15,7 @@
 </script>
 
 <fieldset class="hgroup">
-  <legend>Band combinations ({total})</legend>
+  <legend>Band Combinations ({total})</legend>
   <div class="hscroll">
     <table class="grid">
       <thead><tr><th>Source</th><th class="num">Combos</th><th></th></tr></thead>

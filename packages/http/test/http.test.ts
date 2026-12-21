@@ -1,14 +1,7 @@
 /** http against a scripted fetch. */
 
 import { describe, expect, it } from "vitest";
-import {
-	fetchApple,
-	fetchRange,
-	fetchWithRetry,
-	HttpError,
-	isAppleHost,
-	RangeResponseError,
-} from "../src/index.ts";
+import { fetchApple, fetchRange, fetchWithRetry, HttpError, RangeResponseError } from "../src/index.ts";
 
 /** A fetch answering from a list, recording each request's URL and cache mode. */
 function scripted(...answers: Array<Response | Error>): {
@@ -129,20 +122,7 @@ describe("fetchRange", () => {
 });
 
 describe("Apple hosts", () => {
-	it("allows Apple's download hosts only", () => {
-		for (const h of [
-			"updates.cdn-apple.com",
-			"appldnld.apple.com",
-			"appldnld.apple.com.edgesuite.net",
-			"apple.com",
-		])
-			expect(isAppleHost(h), h).toBe(true);
-		for (const h of ["apple.com.evil.test", "notapple.com", "cdn-apple.com.test"])
-			expect(isAppleHost(h), h).toBe(false);
-	});
-
-	it("refuses another host and falls back to the other scheme on Apple's", async () => {
-		await expect(fetchApple("https://h.test/a")).rejects.toThrow(/not an Apple host/);
+	it("falls back to the other scheme", async () => {
 		const s = scripted(new Response(null, { status: 404 }), new Response("ipcc"));
 		const got = await fetchApple("http://appldnld.apple.com/a.ipcc", {}, { fetch: s.fetch, backoff: 0 });
 		expect(new TextDecoder().decode(got)).toBe("ipcc");

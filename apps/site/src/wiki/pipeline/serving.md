@@ -5,7 +5,7 @@ description: "What this site keeps in R2 and in D1, how the pages and the API re
 updated: 2026-10-07
 ---
 
-**Storage** is one R2 bucket, `carrier-explode-ingest`, holding every file and normalized object, and one D1 database, `carrier-explode-index`, holding the index over them. The extractor alone writes both. **Serving** is two Workers that only read them: the site (SvelteKit) and the [API](/wiki/api) (Hono).
+*Storage* is one R2 bucket, `carrier-explode-ingest`, holding every file and normalized object, and one D1 database, `carrier-explode-index`, holding the index over them. The extractor alone writes both. *Serving* is two Workers that only read them: the site (SvelteKit) and the [API](/wiki/api) (Hono).
 
 ## R2
 
@@ -37,7 +37,7 @@ The schema is `packages/db/src/schema.ts`.
 | Linking    | `carriers`, and `links`, the corrections people write                                                 |
 | Names      | `labels`                                                                                              |
 
-[Indexing](/wiki/pipeline/indexing) says what each holds. A carrier's countries, its platforms, how rare a setting is, and a carrier's modem configurations (`sims` joined to `modem_configs`) are computed in SQL per request. **Labels** fill in names no feed gives: a feed's own name first, then one a person wrote, then one a language model found on a page it read.
+[Indexing](/wiki/pipeline/indexing) says what each holds. A carrier's countries, its platforms, how rare a setting is, and a carrier's modem configurations (`sims` joined to `modem_configs`) are computed in SQL per request. *Labels* fill in names no feed gives: a feed's own name first, then one a person wrote, then one a language model found on a page it read.
 
 ## Reading
 

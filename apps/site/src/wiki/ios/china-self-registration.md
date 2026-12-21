@@ -10,7 +10,7 @@ updated: 2026-10-02
   import Setting from "#lib/components/wiki/Setting.svelte";
 </script>
 
-**Self-registration** (自注册) is a Chinese carrier requirement that a device report its own identity to the network the first time it is used: at least its model, IMEI/MEID and the SIM's ICCID/IMSI. iOS carries two unrelated implementations of it: a terminal-registration SMS driven from a [carrier bundle](/wiki/ios/carrier-bundle), and an `autoreg` client built into the Qualcomm modem firmware.
+*Self-registration* (自注册) is a Chinese carrier requirement that a device report its own identity to the network the first time it is used: at least its model, IMEI/MEID and the SIM's ICCID/IMSI. iOS carries two unrelated implementations of it: a terminal-registration SMS driven from a [carrier bundle](/wiki/ios/carrier-bundle), and an `autoreg` client built into the Qualcomm modem firmware.
 
 ## Terminal-registration SMS
 
@@ -70,7 +70,7 @@ coap://m.fxltsbl.com:%d      ???
 
 ## zzhc
 
-ZZHC is pinyin: **Zi-ZHu-Ce**, 自注册, self-registration. It is the name of the host in `zzhc.vnet.cn`, China Telecom's self-registration server, which the `ds_autoreg` client above reports to for China Telecom SIMs. Nordic's nRF Connect SDK has a public implementation for its cellular IoT modules, the [China Telecom ZZHC library](https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/libraries/modem/zzhc.html), which uploads the IMEI, model, modem revision, ICCID and IMSI to the same server when it sees a new SIM, citing chapter 6 of China Telecom's IoT module requirements.
+ZZHC is pinyin: *Zi-ZHu-Ce*, 自注册, self-registration. It is the name of the host in `zzhc.vnet.cn`, China Telecom's self-registration server, which the `ds_autoreg` client above reports to for China Telecom SIMs. Nordic's nRF Connect SDK has a public implementation for its cellular IoT modules, the [China Telecom ZZHC library](https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/libraries/modem/zzhc.html), which uploads the IMEI, model, modem revision, ICCID and IMSI to the same server when it sees a new SIM, citing chapter 6 of China Telecom's IoT module requirements.
 
 The literal string `zhcc` does not appear in any modem package; the firmware token is `zzhc`.
 

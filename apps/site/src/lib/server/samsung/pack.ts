@@ -4,9 +4,9 @@ import { error } from "@sveltejs/kit";
 import {
 	child,
 	childrenNamed,
-	decodeOmcText,
 	openOmc,
 	PACK_FILES,
+	packFileText,
 	xmlValue,
 	type Customer,
 	type ImsOperator,
@@ -78,7 +78,7 @@ function settingGroups(pack: Pack): SamsungSettingGroup[] {
 	return [
 		...group("Settings", PACK_FILES.customer, pack.customer && xmlValue(pruned(pack.customer.root))),
 		...group("Features", PACK_FILES.cscFeature, all[PACK_FILES.cscFeature]),
-		...group("Carrier features", PACK_FILES.carrierFeature, all[PACK_FILES.carrierFeature]),
+		...group("Carrier Features", PACK_FILES.carrierFeature, all[PACK_FILES.carrierFeature]),
 		...(pack.ims ? [imsGroup(pack.ims)] : []),
 	];
 }
@@ -188,7 +188,7 @@ export async function getSamsungFile(v: Ver, path: string): Promise<SamsungFile>
 	const d = await decoded(v);
 	const bytes = d.file.files.get(path);
 	if (!bytes) error(404, `${d.ref.name} ${d.entry.slug} has no file ${path}.`);
-	const text = decodeOmcText(bytes);
+	const text = packFileText(path, bytes);
 	return { path, text: path.endsWith(".json") ? JSON.stringify(JSON.parse(text), null, 2) : text };
 }
 

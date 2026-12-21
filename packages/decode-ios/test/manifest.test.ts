@@ -880,14 +880,12 @@ describe("ipcc: assets and packaging leftovers", () => {
 	});
 });
 
-describe("Apple CgBI PNG normalisation", () => {
-	const logos = () => {
-		const b = openIpcc(fixture("carrier-att-2009.ipcc"));
-		return b.info.files
-			.filter((f) => f.kind === "image")
-			.map((f) => ({ path: f.path, bytes: b.read(f.path) }));
-	};
+const logos = () => {
+	const b = openIpcc(fixture("carrier-att-2009.ipcc"));
+	return b.info.files.filter((f) => f.kind === "image").map((f) => ({ path: f.path, bytes: b.read(f.path) }));
+};
 
+describe("Apple CgBI PNG normalisation", () => {
 	it("recognises the carrier logos as CgBI PNGs", () => {
 		const all = logos();
 		expect(all).toHaveLength(6);

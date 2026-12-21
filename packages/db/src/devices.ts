@@ -6,7 +6,7 @@ import * as v from "valibot";
 
 import { modemFamilyName, newestFirst, type DeviceCoverage } from "@carrier-explode/schema";
 import type { ReleasePlatform } from "@carrier-explode/schema/types";
-import { chunks, jsonOf, qualified, run, type IndexDb } from "./db.ts";
+import { chunks, qualified, run, type IndexDb } from "./db.ts";
 import { labelled } from "./labels.ts";
 import { devices, modems, phoneStates, profiles, releases, sources } from "./schema.ts";
 
@@ -129,18 +129,28 @@ export async function statedSourceCounts(
 	platform: ReleasePlatform,
 ): Promise<Map<string, number>> {
 	const rows = await db
-		.select({ device: phoneStates.device, sources: sql<number>`count(*)` })
-		.from(phoneStates)
-		.innerJoin(devices, eq(devices.code, phoneStates.device))
-		.where(eq(devices.platform, platform))
-		.groupBy(phoneStates.device);
+		.select({
+			device: devices.code,
+			sources: sql<number>`(SELECT count(*) FROM ${phoneStates} p WHERE p.device = ${qualified(devices, devices.code)})`,
+		})
+		.from(devices)
+		.where(
+			and(
+				eq(devices.platform, platform),
+				exists(
+					db
+						.select({ one: sql`1` })
+						.from(phoneStates)
+						.where(eq(phoneStates.device, devices.code)),
+				),
+			),
+		);
 	return new Map(rows.map((r) => [r.device, r.sources]));
 }
 
 const coverageRows = v.array(
 	v.object({
 		device: v.string(),
-		countries: jsonOf(v.array(v.string())),
 		family: v.nullable(v.string()),
 		label: v.nullable(v.string()),
 	}),
@@ -153,18 +163,31 @@ const coverageRows = v.array(
 export async function deviceCoverage(db: IndexDb, platform: ReleasePlatform): Promise<DeviceCoverage[]> {
 	const family = sql`(SELECT m.family FROM ${modems} m JOIN ${releases} r ON r.platform = m.platform AND r.id = m.release,
     json_each(m.devices) j WHERE m.platform = d.platform AND j.value = d.code ORDER BY r.sort_key DESC LIMIT 1)`;
-	const rows = v.parse(
-		coverageRows,
-		await db.all(sql`SELECT d.code AS device,
-      (SELECT json_group_array(DISTINCT c.value) FROM ${phoneStates} q JOIN ${sources} s ON s.key = q.source
-        JOIN ${profiles} f ON f.sha = s.head_sha, json_each(f.iso) c WHERE q.device = d.code) AS countries,
-      ${family} AS family, ${labelled("modem", "name", family)} AS label
-    FROM ${devices} d WHERE d.platform = ${platform}
-      AND EXISTS (SELECT 1 FROM ${phoneStates} p WHERE p.device = d.code)`),
-	);
-	return rows.map((r) => ({
+	const [rows, read, heads] = await Promise.all([
+		db.all(sql`SELECT d.code AS device, ${family} AS family, ${labelled("modem", "name", family)} AS label
+      FROM ${devices} d WHERE d.platform = ${platform}
+        AND EXISTS (SELECT 1 FROM ${phoneStates} p WHERE p.device = d.code)`),
+		db
+			.select({ device: phoneStates.device, source: phoneStates.source })
+			.from(phoneStates)
+			.innerJoin(devices, eq(devices.code, phoneStates.device))
+			.where(eq(devices.platform, platform)),
+		db
+			.select({ source: sources.key, iso: profiles.iso })
+			.from(sources)
+			.innerJoin(profiles, eq(profiles.sha, sources.headSha))
+			.where(eq(sources.platform, platform)),
+	]);
+	const isoOf = new Map(heads.map((h) => [h.source, h.iso]));
+	const countries = new Map<string, Set<string>>();
+	for (const r of read) {
+		const of = countries.get(r.device) ?? new Set<string>();
+		for (const iso of isoOf.get(r.source) ?? []) of.add(iso);
+		countries.set(r.device, of);
+	}
+	return v.parse(coverageRows, rows).map((r) => ({
 		device: r.device,
-		countries: r.countries.toSorted(),
+		countries: [...(countries.get(r.device) ?? [])].toSorted(),
 		modem: r.family === null ? null : modemFamilyName(platform, r.family, r.label),
 	}));
 }

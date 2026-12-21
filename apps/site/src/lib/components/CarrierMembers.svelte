@@ -15,7 +15,7 @@
 
 {#if groups.length}
   <fieldset class="hgroup">
-    <legend>Same carrier</legend>
+    <legend>Same Carrier</legend>
     <table class="grid fit">
       <tbody>
         {#each groups as g (g.platform)}

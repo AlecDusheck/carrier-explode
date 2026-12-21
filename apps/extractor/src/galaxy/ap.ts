@@ -7,8 +7,16 @@ import { jsonSchema } from "@carrier-explode/schema/records";
 
 const str = v.pipe(v.string(), v.minLength(1));
 
-/** The firmware FUS serves, and the omc.info of each sales code it finds the IMS operator of. */
+/** FUS's conversation, whose paths are joined to `server`, and the download of the file it readies. */
+export const fusEndpointsSchema = v.object({
+	server: v.string(),
+	download: v.string(),
+});
+export type FusEndpoints = v.InferOutput<typeof fusEndpointsSchema>;
+
+/** The firmware FUS serves, where FUS answers, and the omc.info of each sales code it finds the IMS operator of. */
 export const apParamsSchema = v.object({
+	fus: fusEndpointsSchema,
 	model: str,
 	region: str,
 	version: str,

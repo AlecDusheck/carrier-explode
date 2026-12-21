@@ -15,11 +15,11 @@
   <p class="note">
     <b class="mono">{modem.label}</b>
     <span class="dimtext">
-      in the {modem.familyName} <a href={modemHref("android", modem.release, firmware)}>modem firmware</a> of {modem.release}{#if head.base}, on its
-        <a href={baseHref("android", modem.release, firmware, modem.sha)}>base layers</a>{/if}.
+      <a href={modemHref("android", modem.release, firmware)}>{modem.familyName} {modem.release}</a>{#if head.base}
+        · <a href={baseHref("android", modem.release, firmware, modem.sha)}>Base layers</a>{/if}
     </span>
   </p>
   <ModemConfigView ref={{ kind: "stored", sha: modem.sha }} {head} />
 {:else}
-  <p class="dimtext note">No modem configuration for this carrier on this Pixel.</p>
+  <p class="dimtext note">No modem configuration.</p>
 {/each}

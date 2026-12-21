@@ -212,13 +212,19 @@ function best(row: ReadonlyMap<SourceKey, number> | undefined): Set<SourceKey> {
 	return new Set([...(row ?? [])].filter(([k, n]) => n > 0 && n === top.get(platformOf(k))).map(([k]) => k));
 }
 
+interface SimLinks {
+	readonly edges: readonly Edge[];
+	/** Sources whose best match on some platform shares under half of the rules that platform's named sources claim. */
+	readonly spanning: ReadonlySet<SourceKey>;
+}
+
 /**
  * Per other platform, the one best match when it is mutual or covers at least half of the chooser's rules. A tie links
  * nothing: rules several sources share (a host network's, a partner's) do not say which carrier a source is. Nor does a
  * match for under half of what either side shares with the other's platform: a Galaxy sales code that lists a host and
  * its MVNOs is none of them.
  */
-function simEdges(members: readonly Member[]): Edge[] {
+function simLinks(members: readonly Member[]): SimLinks {
 	const shared = sharedKeys(members);
 	const bests = new Map(members.map((m) => [m.key, best(shared.get(m.key))]));
 	const byKey = new Map(members.map((m) => [m.key, m]));
@@ -234,6 +240,11 @@ function simEdges(members: readonly Member[]): Edge[] {
 		const back = [...(bests.get(t) ?? [])].filter((k) => platformOf(k) === m.source.platform);
 		return back.length === 1 && back[0] === m.key;
 	};
+	const spans = (m: Member): boolean =>
+		PLATFORMS.some((p) => {
+			const on = [...(shared.get(m.key) ?? [])].filter(([k]) => platformOf(k) === p);
+			return p !== m.source.platform && Math.max(0, ...on.map(([, n]) => n)) * 2 < claimedOn(m, p);
+		});
 	const edges = new Map<string, Edge>();
 	for (const m of members) {
 		const byPlatform = Map.groupBy(bests.get(m.key) ?? [], platformOf);
@@ -249,7 +260,7 @@ function simEdges(members: readonly Member[]): Edge[] {
 				edges.set(pairKey(m.key, match.key), { kind: "sims", between: [m.key, match.key], shared: n });
 		}
 	}
-	return [...edges.values()];
+	return { edges: [...edges.values()], spanning: new Set(members.filter(spans).map((m) => m.key)) };
 }
 
 const platformRank = (m: Member): number => PLATFORMS.indexOf(m.source.platform);
@@ -289,7 +300,9 @@ function linkSources(members: readonly Member[], rules: readonly LinkRule[]): Li
 	const manual = rules.flatMap(({ a, b, rule }): Edge[] =>
 		rule === "link" && known.has(a) && known.has(b) ? [{ kind: "manual", between: [a, b] }] : [],
 	);
-	const edges = [...simEdges(members.filter((m) => m.source.kind === "carrier")), ...manual].toSorted(
+	const sims = simLinks(members.filter((m) => m.source.kind === "carrier"));
+	const spansOn = (e: Edge): boolean => e.kind === "sims" && e.between.some((k) => sims.spanning.has(k));
+	const edges = [...sims.edges, ...manual].toSorted(
 		(x, y) => strength(y) - strength(x) || pairKey(...x.between).localeCompare(pairKey(...y.between)),
 	);
 	const apart = rules.flatMap(({ a, b, rule }) =>
@@ -298,7 +311,18 @@ function linkSources(members: readonly Member[], rules: readonly LinkRule[]): Li
 			: [],
 	);
 	const groups = new Groups(apart);
-	for (const e of edges) groups.join(...e.between);
+	for (const e of edges) if (!spansOn(e)) groups.join(...e.between);
+	// A source listing several carriers' rules never bridges them: it joins the one carrier all its matches are in, or none.
+	const reaches = new Map<SourceKey, Set<string>>();
+	const reach = (from: SourceKey, to: SourceKey): void => {
+		if (sims.spanning.has(from)) reaches.set(from, (reaches.get(from) ?? new Set()).add(groups.find(to)));
+	};
+	for (const [a, b] of edges.filter(spansOn).map((e) => e.between)) {
+		reach(a, b);
+		reach(b, a);
+	}
+	for (const [k, [root, ...more]] of reaches)
+		if (root !== undefined && more.length === 0) groups.join(k, root);
 
 	const byRoot = Map.groupBy(
 		members.filter((m) => m.source.kind !== "country"),

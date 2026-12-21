@@ -1,6 +1,6 @@
 /** fetch with retries and backoff, Range reads, and downloads from Apple's hosts with the http↔https fallback old ones need. */
 
-export { fetchApple, isAppleHost } from "./apple.ts";
+export { fetchApple } from "./apple.ts";
 export {
 	contentLength,
 	fetchRange,

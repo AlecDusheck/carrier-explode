@@ -2,7 +2,6 @@
   import type { Awaiting } from "./Busy.svelte";
 
   const INDEX: Awaiting = { kind: "index" };
-  const UPDATE: Awaiting = { kind: "update" };
 </script>
 
 <script lang="ts">
@@ -31,39 +30,8 @@
 {/snippet}
 
 <!-- A boundary with a pending snippet renders only that snippet during SSR. Leaving it
-     undefined on the server makes SSR wait for the data; hydration follows what was sent. -->
+     undefined on the server makes SSR wait for the data; hydration follows what was sent.
+     No $effect.pending() here: with navigations overlapping, it livelocks Svelte's flush (5.57.2). -->
 <svelte:boundary pending={browser ? loading : undefined} failed={failure} onerror={log}>
-  <!-- Inside the boundary, $effect.pending() counts its awaits; the pending snippet covers the first load. -->
-  {@const updating = $effect.pending() > 0}
-  <div class="pane-body" aria-busy={updating || undefined}>
-    {#if updating && !quiet}<span class="pane-updating"><Busy awaiting={UPDATE} /></span>{/if}
-    {@render children()}
-  </div>
+  {@render children()}
 </svelte:boundary>
-
-<style>
-  /* A pane's wrapper takes no box: its children lay out in the pane's parent. */
-  .pane-body {
-    display: contents;
-  }
-  .pane-body > :global(*) {
-    transition: opacity 0.15s;
-  }
-  .pane-body[aria-busy="true"] > :global(:not(.pane-updating)) {
-    opacity: 0.5;
-    cursor: progress;
-    transition-delay: 150ms;
-  }
-  /* Absolute with no offsets: drawn where it would sit, over the stale content, taking no room. */
-  .pane-updating {
-    position: absolute;
-    z-index: 5;
-    padding: 1px 6px;
-    font-size: 11px;
-    pointer-events: none;
-    background: var(--face-hi);
-    border: 1px solid;
-    border-color: var(--bevel-out);
-    animation: busy-in 0s 150ms backwards;
-  }
-</style>

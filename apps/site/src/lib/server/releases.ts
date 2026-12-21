@@ -1,9 +1,9 @@
-/** OS releases as the index has them: a build's header, its neighbours, and what it changed for each source. */
+/** OS releases as the index has them: a build's header, the build before it, and what it changed for each source. */
 
 import { error } from "@sveltejs/kit";
 import {
 	changesOf,
-	neighbours,
+	previousOf,
 	releasesShipping,
 	releaseOf,
 	shippedIn,
@@ -12,11 +12,12 @@ import {
 	type ShownChange,
 	type ShownEnd,
 } from "@carrier-explode/db";
+import { newestOf } from "@carrier-explode/schema";
 import { sourceOf, versionPath, type ReleasePlatform, type SourceKey } from "@carrier-explode/schema/types";
 import type { Picture } from "#lib/types.ts";
 import { cached, perRequest } from "./cache";
 import { db, everyPage, indexVersion } from "./db";
-import { releasesOf } from "./catalog";
+import { deviceOrder, releasesOf } from "./catalog";
 import { getCarriers, listEntries } from "./lists";
 
 const releaseRow = perRequest(async (platform: ReleasePlatform, id: string) =>
@@ -32,7 +33,7 @@ export async function mustRelease(platform: ReleasePlatform, id: string): Promis
 
 /** Whether the index holds a build of `platform` before `id`: the oldest one has no changes to list. */
 export const hasPrevious = async (platform: ReleasePlatform, id: string): Promise<boolean> =>
-	(await neighbours(await db(), platform, id)).previous !== null;
+	(await previousOf(await db(), platform, id)) !== null;
 
 /** A build's name, or null when the index lacks it. */
 export const releaseNamed = async (platform: ReleasePlatform, id: string): Promise<ListedRelease | null> =>
@@ -65,14 +66,9 @@ const shipped = perRequest(async (platform: ReleasePlatform, build: string) =>
 	shippedIn(await db(), platform, build),
 );
 
-/** The version of a source on one line that a build shipped; null when it shipped none. */
-export async function shippedVersion(
-	platform: ReleasePlatform,
-	build: string,
-	key: SourceKey,
-	line: string,
-): Promise<ReleasedVersion | null> {
-	const copy = (await shipped(platform, build)).find((c) => c.source === key && c.line === line);
+/** The version of a source an iOS build shipped, on the first of its lines, which all carry the same; null when it shipped none. */
+export async function shippedVersion(build: string, key: SourceKey): Promise<ReleasedVersion | null> {
+	const copy = (await shipped("ios", build)).find((c) => c.source === key);
 	return copy === undefined ? null : { version: copy.version, path: versionPath(sourceOf(key), copy) };
 }
 
@@ -102,11 +98,18 @@ export interface ShippedSource {
 	readonly at: ReleasedVersion;
 }
 
-/** Every source a build ships, by its carrier's name. */
+/** Every source a build ships, by its carrier's name, each at its newest phone's line. */
 export async function getShipped(platform: ReleasePlatform, build: string): Promise<ShippedSource[]> {
-	const copies = await shipped(platform, build);
+	const [copies, order] = await Promise.all([shipped(platform, build), deviceOrder(platform)]);
 	const listed = await listEntries([...new Set(copies.map((c) => c.source))]);
-	return copies
+	return [...Map.groupBy(copies, (c) => c.source).values()]
+		.flatMap((own) => {
+			const line = newestOf(
+				order,
+				own.map((c) => c.line),
+			);
+			return own.filter((c) => c.line === line);
+		})
 		.map((c): ShippedSource => {
 			const entry = listed.get(c.source);
 			return {
@@ -122,12 +125,12 @@ export async function getShipped(platform: ReleasePlatform, build: string): Prom
 		);
 }
 
-/** A build: what it added, removed and changed against its platform's previous release. */
+/** A build: what it added, removed and changed against the release before it. */
 export async function getRelease(platform: ReleasePlatform, id: string): Promise<ReleaseView> {
 	const d = await db();
-	const [release, { previous }, changes] = await Promise.all([
+	const [release, previous, changes] = await Promise.all([
 		mustRelease(platform, id),
-		neighbours(d, platform, id),
+		previousOf(d, platform, id),
 		everyPage(
 			(page: Page<SourceKey>) => changesOf(d, platform, id, page),
 			(c) => c.source,

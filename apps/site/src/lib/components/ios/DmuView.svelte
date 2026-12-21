@@ -5,10 +5,7 @@
 </script>
 
 <fieldset class="hgroup">
-  <legend>DMU public key</legend>
-  <p class="dimtext note">
-    RSA key the handset uses to encrypt its Mobile IP secrets for the carrier (Dynamic Mobile IP Key Update, RFC 4784).
-  </p>
+  <legend>DMU Public Key</legend>
   <table class="grid">
     <tbody>
       <tr><td class="k">Algorithm</td><td>{k.algorithm} <span class="dimtext">(ATV {k.atv}), DMU version {k.dmuVersion}</span></td></tr>

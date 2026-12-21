@@ -38,6 +38,8 @@ const nameFrom = async (
 		iso: null,
 	});
 
+const plmnAnswer = (name: string) => completion(JSON.stringify({ name, url: "https://example.com/plmn" }));
+
 describe("nameCode", () => {
 	it("takes the name a search result gives, with that result as evidence", async () => {
 		const reply = completion(JSON.stringify({ name: " Pixel 11 ", url: "https://example.com/pixel-11" }));
@@ -89,9 +91,8 @@ describe("nameCode", () => {
 			],
 		};
 		const carrier = { kind: "carrier", code: "20210", platform: "android", iso: "gr" } as const;
-		const answer = (name: string) => completion(JSON.stringify({ name, url: "https://example.com/plmn" }));
-		expect(await nameCode(labeller(answer("Wind"), list), carrier)).toBeNull();
-		expect(await nameCode(labeller(answer("Vodafone"), list), carrier)).toEqual({
+		expect(await nameCode(labeller(plmnAnswer("Wind"), list), carrier)).toBeNull();
+		expect(await nameCode(labeller(plmnAnswer("Vodafone"), list), carrier)).toEqual({
 			value: "Vodafone",
 			evidence: "https://example.com/plmn",
 		});

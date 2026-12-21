@@ -8,13 +8,10 @@ import * as v from "valibot";
 import { concatBytes, wireFields } from "@carrier-explode/binary";
 import { fetchWithRetry } from "@carrier-explode/http";
 
-const UPDATE_SERVICE = "https://www.googleapis.com/experimentsandconfigs/v1/getExperimentsAndConfigs?r=6&c=1";
 const PACKAGE = "com.google.android.carrier";
 const UPDATE_CONFIG = "CarrierSettings__update_config";
 /** Every file's URL also serves its sha256, in hex, at this suffix (the CarrierSettings__checksum_suffix flag). */
 export const CHECKSUM_SUFFIX = ".sha256";
-/** Files are served only from here; anything else in an answer is refused. */
-const ORIGIN = "https://ssl.gstatic.com";
 
 const str = v.pipe(v.string(), v.minLength(1));
 
@@ -132,10 +129,9 @@ function javaFormat(template: string, args: readonly string[]): string {
  * a Pixel's codename, when the product_alias flag is empty, as it always is), the carrier and the version.
  */
 function urlOf(template: string, device: string, name: string, version: string): string {
-	const url =
-		name === "carrier_list" ? javaFormat(template, [version]) : javaFormat(template, [device, name, version]);
-	if (new URL(url).origin !== ORIGIN) throw new UpdateServiceError(`${url} is not on ${ORIGIN}`);
-	return url;
+	return name === "carrier_list"
+		? javaFormat(template, [version])
+		: javaFormat(template, [device, name, version]);
 }
 
 /** The files an update_config map lists for `device`, each with its URL. */
@@ -153,8 +149,8 @@ export function updateFiles(config: ReadonlyMap<string, string>, device: string)
 		.toSorted((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
 }
 
-export async function askUpdates(device: string, train: string): Promise<UpdateAnswer> {
-	const res = await fetchWithRetry(UPDATE_SERVICE, {
+export async function askUpdates(service: string, device: string, train: string): Promise<UpdateAnswer> {
+	const res = await fetchWithRetry(service, {
 		method: "POST",
 		headers: { "content-type": "application/x-protobuf" },
 		body: updateRequest(device, train),

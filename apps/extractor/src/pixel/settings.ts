@@ -26,8 +26,12 @@ export class PixelError extends DataError {
 
 const DIR = "etc/CarrierSettings";
 const DEFAULTS: ReadonlySet<string> = new Set(["default", "no_sim"]);
-/** Not CarrierSettings: the carrier data release the directory was built from, and a placeholder file. */
-const NOT_SETTINGS: ReadonlySet<string> = new Set(["label", "GsCommonCarrierSettingsExtraAssets"]);
+/** Not CarrierSettings: the carrier data release the directory was built from, and placeholder files. */
+const NOT_SETTINGS: ReadonlySet<string> = new Set([
+	"label",
+	"GsCommonCarrierSettingsExtraAssets",
+	"GoogleToolCarrierSettingsExtraAssets",
+]);
 export const CARRIER_LIST = "carrier_list.pb";
 export const OTHERS = "others.pb";
 

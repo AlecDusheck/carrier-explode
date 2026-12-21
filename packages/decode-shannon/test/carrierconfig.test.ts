@@ -149,10 +149,10 @@ const comb = (n: number, bands: number[], dl: number[], ul: number[]): Record<st
 	[`UECAPA_REL10_CA_COMB_${n}_UL_BW_CLASS_BIT_MAP`]: ul.map(BigInt),
 });
 
-describe("confseq tables", () => {
-	const items = (entries: Readonly<Record<string, readonly bigint[]>>): ReturnType<typeof byName> =>
-		byName(new Map(Object.entries(entries).map(([n, v]) => [hash(n), v])));
+const items = (entries: Readonly<Record<string, readonly bigint[]>>): ReturnType<typeof byName> =>
+	byName(new Map(Object.entries(entries).map(([n, v]) => [hash(n), v])));
 
+describe("confseq tables", () => {
 	it("reads LTE CA combinations from UECAPA_REL10_CA_COMB items, leaving out those with UL 0xFFFF", () => {
 		// Combinations 1, 2 and 500 of a Pixel 8 lte_ca_0x241_0 confseq.
 		const ca = confseqCaCombinations(
@@ -215,6 +215,15 @@ const entry = (...fields: ReadonlyArray<readonly [number, number]>): number[] =>
 	...fields.flatMap(([k, v]) => [k << 3, v]),
 ];
 
+const manifest = (...entries: number[][]): Uint8Array =>
+	new Uint8Array(
+		message(
+			[0x0a, [...ascii("v0.1")]],
+			[0x12, [...ascii("us_x")]],
+			...entries.map((e) => [0x2a, e] as const),
+		),
+	);
+
 describe("decodeManifest", () => {
 	it("reads the name, carrier id and each entry's scope, base flag, hardware condition or file path", () => {
 		const m = decodeManifest(fixture("manifest.pb"));
@@ -246,14 +255,6 @@ describe("decodeManifest", () => {
 	});
 
 	it("reads a condition's variant, 0 when left out, and refuses a variant other than 4 without a condition", () => {
-		const manifest = (...entries: number[][]): Uint8Array =>
-			new Uint8Array(
-				message(
-					[0x0a, [...ascii("v0.1")]],
-					[0x12, [...ascii("us_x")]],
-					...entries.map((e) => [0x2a, e] as const),
-				),
-			);
 		const m = decodeManifest(manifest(entry([6, 4], [7, 14]), entry([6, 4], [7, 14], [8, 2]), entry([8, 4])));
 		expect(m.entries.map((e) => (e.scope === "file" ? e.path : e.condition))).toEqual([
 			{ key: 4, value: 14, variant: 0 },

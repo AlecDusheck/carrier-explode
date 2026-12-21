@@ -1,8 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { comboPart } from "../src/lib/combos.ts";
 import { plainJson, versionTag } from "../src/lib/format.ts";
-import { rareSection } from "../src/lib/platforms.ts";
-import { RARITY } from "@carrier-explode/schema";
 import { trainVersions } from "../src/lib/android/naming.ts";
 import { NAMING } from "../src/lib/naming.ts";
 import { defaultNote } from "../src/lib/feature-pages.ts";
@@ -33,15 +31,6 @@ describe("versionTag", () => {
 	it("calls the head release current, and other releases nothing", () => {
 		expect(versionTag({ slug: "72.1", beta: false }, "72.1")).toBe("current release");
 		expect(versionTag({ slug: "72.0", beta: false }, "72.1")).toBeNull();
-	});
-});
-
-describe("rareSection", () => {
-	it("calls rows a few others share rare, not unique, with the sharers bound from RARITY", () => {
-		expect(rareSection("apple", 4)).toEqual({
-			legend: "Rare settings (4)",
-			note: `carrier.plist settings at most ${RARITY.maxSharers} other bundles share.`,
-		});
 	});
 });
 

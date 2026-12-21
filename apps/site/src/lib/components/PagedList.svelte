@@ -109,7 +109,7 @@
     {/each}
     {#if matched === 0}
       {#if !shipsKind(platform, SEGMENT_KIND[kind])}
-        <li class="dimtext">{PLATFORM_NAMES[platform]} does not have this concept: its settings are per carrier. <a href={link(listPath(platform, "carrier"))}>Go to carriers</a>.</li>
+        <li class="dimtext">None on {PLATFORM_NAMES[platform]}. <a href={link(listPath(platform, "carrier"))}>Carriers</a></li>
       {:else if first.q}
         <li class="dimtext">No match</li>
       {/if}
@@ -125,7 +125,7 @@
   <div class="statusbar list-status">
     <span class="cell grow">{first.q ? `${matched} of ${size}` : size}</span>
     {#if sortable}
-      <button class="cell sort" title="Sort by when the carrier last changed, or by name" onclick={() => (byUpdated = !byUpdated)}>
+      <button class="cell sort" title="Sort" onclick={() => (byUpdated = !byUpdated)}>
         {byUpdated ? "Newest" : "A–Z"}
       </button>
     {/if}

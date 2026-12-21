@@ -4,14 +4,23 @@ import * as v from "valibot";
 
 import { compareUtf8 } from "@carrier-explode/binary";
 import type { Holding, ModemConfigRow, ModemRow, OtaFileRow, ReleaseRows } from "@carrier-explode/db";
-import { firmwareFamily, releaseSortKey, type DeviceOrder } from "@carrier-explode/schema";
+import {
+	firmwareFamily,
+	iosBuildLines,
+	releaseSortKey,
+	type DeviceOrder,
+	type ReleaseDevices,
+} from "@carrier-explode/schema";
 import { otaFilesSchema, pixelOtaFilesSchema, releaseSchema } from "@carrier-explode/schema/records";
 import {
 	MAIN_LINE,
 	sourceEntries,
 	type AndroidArtifact,
 	type AndroidModem,
+	type AndroidRelease,
+	type AppleRelease,
 	type Release,
+	type SamsungRelease,
 	type SourceKey,
 } from "@carrier-explode/schema/types";
 import { keys, readRecord, type OtaFeed, type ReleaseKey } from "@carrier-explode/storage";
@@ -90,51 +99,65 @@ const modemRows = (
 });
 
 /** A Pixel's or Galaxy's record's lines: its devices. */
-function deviceLines(r: Release): readonly [string, ...string[]] {
+function deviceLines(r: AndroidRelease | SamsungRelease): readonly [string, ...string[]] {
 	const [first, ...rest] = r.devices;
 	if (first === undefined) throw new Error(`${r.platform} ${r.id}: a release record for no device`);
 	return [first, ...rest];
 }
 
-export function releaseFacts(r: Release, order: DeviceOrder): ReleaseFacts {
-	const header = {
-		id: r.id,
-		version: r.version,
-		released: r.released ?? null,
-		devices: r.devices.toSorted(order),
-		sortKey: releaseSortKey(r),
+const headerOf = (r: Release, order: DeviceOrder) => ({
+	id: r.id,
+	version: r.version,
+	released: r.released ?? null,
+	devices: r.devices.toSorted(order),
+	sortKey: releaseSortKey(r),
+});
+
+/** An iOS build's facts, its copies on the lines it has among `indexed`, its platform's releases as the index holds them. */
+export function iosReleaseFacts(
+	r: AppleRelease,
+	order: DeviceOrder,
+	indexed: readonly ReleaseDevices[],
+): ReleaseFacts {
+	const header = headerOf(r, order);
+	const sources = sourceEntries(r.sources);
+	const own = { ...header, patch: null };
+	const lines = iosBuildLines(own, [...indexed.filter((b) => b.id !== r.id), own]);
+	return {
+		rows: {
+			release: {
+				...header,
+				platform: r.platform,
+				label: r.label,
+				prerelease: r.prerelease,
+				sourceCount: sources.length,
+			},
+			modems: r.modems.map((m) => ({
+				name: m.package.name,
+				family: m.family,
+				devices: m.devices,
+				package: m.package.sha,
+				size: m.package.size,
+				kind: m.package.kind,
+			})),
+			configs: [],
+		},
+		holding: {
+			kind: "release",
+			id: r.id,
+			lines: [MAIN_LINE, ...r.devices],
+			copies: sources.flatMap(([source, a]) =>
+				lines.map((line) => ({ source, line, sha: a.sha, version: a.version })),
+			),
+		},
+		norm: sources.map(([, a]) => normRef("profile", a.sha)),
 	};
+}
+
+/** A Pixel's or Galaxy's record's facts. */
+export function deviceReleaseFacts(r: AndroidRelease | SamsungRelease, order: DeviceOrder): ReleaseFacts {
+	const header = headerOf(r, order);
 	switch (r.platform) {
-		case "ios": {
-			const sources = sourceEntries(r.sources);
-			return {
-				rows: {
-					release: {
-						...header,
-						platform: r.platform,
-						label: r.label,
-						prerelease: r.prerelease,
-						sourceCount: sources.length,
-					},
-					modems: r.modems.map((m) => ({
-						name: m.package.name,
-						family: m.family,
-						devices: m.devices,
-						package: m.package.sha,
-						size: m.package.size,
-						kind: m.package.kind,
-					})),
-					configs: [],
-				},
-				holding: {
-					kind: "release",
-					id: r.id,
-					lines: [MAIN_LINE],
-					copies: sources.map(([source, a]) => ({ source, line: MAIN_LINE, sha: a.sha, version: a.version })),
-				},
-				norm: sources.map(([, a]) => normRef("profile", a.sha)),
-			};
-		}
 		case "android": {
 			const m = modemRows(r.modems);
 			const artifacts = Object.values(r.sources).flat();

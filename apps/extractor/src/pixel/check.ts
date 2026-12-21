@@ -19,7 +19,6 @@ const ENTITIES = new Map([
 ]);
 const text = (s: string): string => s.replace(/&[#\w]+;/g, (e) => ENTITIES.get(e) ?? e).trim();
 
-const OTA_PAGE = "https://developers.google.com/android/ota";
 const ACK_COOKIE = "devsite_wall_acks=nexus-ota-tos";
 
 class OtaPageError extends Error {
@@ -70,7 +69,7 @@ function row(device: string, html: string): OtaBuild | undefined {
 
 export function parseOtaPage(html: string): OtaDevice[] {
 	const devices: OtaDevice[] = [];
-	const heads = [...html.matchAll(/<h2 id="[\w-]+" data-text='"([\w-]+)" for ([^']+)'/g)];
+	const heads = [...html.matchAll(/<h2 id="[\w-]+" data-text="&quot;([\w-]+)&quot; for ([^"]+)"/g)];
 	heads.forEach((h, i) => {
 		const [, codename, name] = h;
 		if (codename === undefined || name === undefined) return;
@@ -88,9 +87,9 @@ export function parseOtaPage(html: string): OtaDevice[] {
 /** Google serves its terms wall to some requests despite the cookie; a fresh request usually passes. */
 const WALL_TRIES = 6;
 
-async function fetchOtaPage(): Promise<OtaDevice[]> {
+async function fetchOtaPage(url: string): Promise<OtaDevice[]> {
 	for (let attempt = 1; ; attempt++) {
-		const res = await fetchWithRetry(OTA_PAGE, { headers: { cookie: ACK_COOKIE } });
+		const res = await fetchWithRetry(url, { headers: { cookie: ACK_COOKIE } });
 		try {
 			return parseOtaPage(await res.text());
 		} catch (e) {
@@ -98,8 +97,6 @@ async function fetchOtaPage(): Promise<OtaDevice[]> {
 		}
 	}
 }
-
-const BUILD_NUMBERS = "https://source.android.com/docs/setup/reference/build-numbers";
 
 const cellText = (html: string): string => text(html.replace(/<[^>]+>/g, ""));
 
@@ -110,7 +107,7 @@ const foldName = (name: string): string => name.toLowerCase().replace(/[^a-z0-9]
 export function firstPatches(html: string): ReadonlyMap<string, string> {
 	const start = html.indexOf('id="source-code-tags-and-builds"');
 	const end = html.indexOf("</table>", start);
-	if (start < 0 || end < 0) throw new Error(`${BUILD_NUMBERS}: no table of builds; its layout changed`);
+	if (start < 0 || end < 0) throw new Error(`build numbers: no table of builds; its layout changed`);
 	const first = new Map<string, string>();
 	for (const [tr] of html.slice(start, end).matchAll(/<tr>[\s\S]*?<\/tr>/g)) {
 		const cells = [...tr.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((m) => cellText(m[1] ?? ""));
@@ -118,21 +115,18 @@ export function firstPatches(html: string): ReadonlyMap<string, string> {
 		const patchMonth = /^(\d{4}-\d{2})-\d{2}$/.exec(patch ?? "")?.[1];
 		if (cells.length !== 5 || supported === undefined || patchMonth === undefined) continue;
 		// One row separates its devices with a full-width comma.
-		for (const name of supported
-			.split(/[,，]/)
-			.map(foldName)
-			.filter(Boolean)) {
+		for (const name of supported.split(/[,，]/).map(foldName).filter(Boolean)) {
 			const held = first.get(name);
 			if (held === undefined || patchMonth < held) first.set(name, patchMonth);
 		}
 	}
 	if (first.size === 0)
-		throw new Error(`${BUILD_NUMBERS}: no build names a device with a patch level; its layout changed`);
+		throw new Error(`build numbers: no build names a device with a patch level; its layout changed`);
 	return first;
 }
 
-const fetchFirstPatches = async (): Promise<ReadonlyMap<string, string>> =>
-	firstPatches(await (await fetchWithRetry(BUILD_NUMBERS)).text());
+const fetchFirstPatches = async (url: string): Promise<ReadonlyMap<string, string>> =>
+	firstPatches(await (await fetchWithRetry(url)).text());
 
 /** The earlier of the OTA page's first build and the build numbers' first patch for the phone of that name. */
 export const pixelDevices = (
@@ -154,7 +148,10 @@ export const pixelDevices = (
 	});
 
 export async function checkPixel(env: Env): Promise<PixelDevice[]> {
-	const [page, patches] = await Promise.all([fetchOtaPage(), fetchFirstPatches()]);
+	const [page, patches] = await Promise.all([
+		fetchOtaPage(env.ENDPOINTS.pixelOtaPage),
+		fetchFirstPatches(env.ENDPOINTS.pixelBuildNumbers),
+	]);
 	// Google heads each phone's section with its name, and its builds date it: pages name and order Pixels from the feed.
 	const records = pixelDevices(page, patches);
 	const db = indexDb(env.DB);
@@ -163,7 +160,7 @@ export async function checkPixel(env: Env): Promise<PixelDevice[]> {
 		"device",
 		"name",
 		page.map((d) => ({ code: d.device, value: d.name })),
-		OTA_PAGE,
+		env.ENDPOINTS.pixelOtaPage,
 	);
 	await devicesSynced(env, "android", { devices: await syncDevices(db, records), names });
 	const held = new Set((await heldReleases(env.BUCKET, "android")).map((k) => k.id.join("/")));

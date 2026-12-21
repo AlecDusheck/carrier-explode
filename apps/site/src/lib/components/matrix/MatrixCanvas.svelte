@@ -234,17 +234,18 @@
     fling({ p: rawX, v: 0 }, { p: rawY, v: 0 });
   }
 
+  const pan = (e: WheelEvent) => {
+    e.preventDefault();
+    stop();
+    moving = false;
+    tip = null;
+    const [dx, dy] = e.shiftKey ? [e.deltaY, e.deltaX] : [e.deltaX, e.deltaY];
+    rawX = clamp(x - dx, bx);
+    rawY = clamp(y - dy, by);
+  };
+
   // A wheel or trackpad pans; non-passive, so the page does not take it. Its own momentum is the device's.
   const wheel: Attachment<HTMLElement> = (node) => {
-    const pan = (e: WheelEvent) => {
-      e.preventDefault();
-      stop();
-      moving = false;
-      tip = null;
-      const [dx, dy] = e.shiftKey ? [e.deltaY, e.deltaX] : [e.deltaX, e.deltaY];
-      rawX = clamp(x - dx, bx);
-      rawY = clamp(y - dy, by);
-    };
     node.addEventListener("wheel", pan, { passive: false });
     return () => node.removeEventListener("wheel", pan);
   };

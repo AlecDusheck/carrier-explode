@@ -51,8 +51,8 @@ interface Frontmatter {
 	title: string;
 	searchTitle: string;
 	description: string;
-	/** YAML reads an unquoted date as a Date. */
-	updated: string | Date;
+	/** YYYY-MM-DD. */
+	updated: string;
 	category?: "carrier";
 	contributors?: Contributor[];
 }
@@ -61,8 +61,6 @@ export interface Article extends Frontmatter {
 	/** Under /wiki: `ios/der-pri`, or `credits` outside any section. */
 	path: string;
 	section: Section | null;
-	/** YYYY-MM-DD. */
-	updated: string;
 	contributors: Contributor[];
 	Body: Component;
 }
@@ -87,7 +85,6 @@ export const ARTICLES: Article[] = Object.entries(modules)
 			path,
 			section: sectionOf(path),
 			...m.metadata,
-			updated: new Date(m.metadata.updated).toISOString().slice(0, 10),
 			contributors: m.metadata.contributors ?? CONTRIBUTORS,
 			Body: m.default,
 		};

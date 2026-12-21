@@ -13,6 +13,7 @@ import {
 	omcVersion,
 	imsOperator,
 	openOmc,
+	packFileText,
 	packOmc,
 	readIms,
 	parseJsonc,
@@ -126,6 +127,11 @@ describe("a carrier pack", () => {
 			defaults: { switches: { enableIms: false }, settings: {} },
 		};
 		expect(openOmc(packOmc(files, op)).ims).toEqual(op);
+	});
+
+	it("reads each file as text: conf/'s through Samsung's encoding, the IMS operator as stored", () => {
+		expect(packFileText(PACK_FILES.ims, pack.files.get(PACK_FILES.ims) ?? new Uint8Array())).toBe("null");
+		for (const [path, bytes] of files) expect(packFileText(path, bytes)).toBe(decodeOmcText(bytes));
 	});
 
 	it("reads omc.info's version and SIM rules", () => {

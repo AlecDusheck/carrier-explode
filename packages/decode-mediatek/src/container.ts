@@ -9,12 +9,12 @@ export type McfKind = (typeof MCF_KINDS)[number];
 
 const FILE_TAG = 0x0001_0004;
 const SECTION_TAG = 0x0002_0004;
-const FILE_MAGIC = 0x1021_aacc;
+/** Both revisions frame files alike. */
+const FILE_MAGICS: ReadonlySet<number> = new Set([0x1021_aacc, 0x1022_aacc]);
 const SECTION_MAGIC = 0xccaa;
 const FORMAT_VERSION = 11;
 const FILE_HEADER = 0x20;
 const SECTION_HEADER = 40;
-const BUILD_LENGTH = 60;
 const KIND_AT = 0x14;
 const KIND_LENGTH = 8;
 
@@ -97,14 +97,16 @@ function readSection(bytes: Uint8Array, offset: number): SectionBody {
 
 /** Reads and checks the framing of any MCF file; the records stay as bytes per section. */
 export function readContainer(bytes: Uint8Array): McfContainer {
-	if (u32le(bytes, 0) !== FILE_TAG || u32le(bytes, 8) !== FILE_MAGIC)
+	if (u32le(bytes, 0) !== FILE_TAG || !FILE_MAGICS.has(u32le(bytes, 8)))
 		throw new McfError("magic", 0, "not an MCF file");
 	if (u16le(bytes, 12) !== FORMAT_VERSION)
 		throw new McfError("magic", 12, `unsupported MCF format ${u16le(bytes, 12)}`);
 	const kind = readKind(bytes);
 	const headerLength = u32le(bytes, 4);
 	const tableEnd = FILE_HEADER + u32le(bytes, 0x10);
-	if (tableEnd + BUILD_LENGTH !== headerLength || headerLength > bytes.length) {
+	const buildLength = headerLength - tableEnd;
+	// The build stamp fills the rest of the header, NUL-padded to a word.
+	if (buildLength <= 0 || buildLength % 4 !== 0 || headerLength > bytes.length) {
 		throw new McfError("layout", 4, `header length ${headerLength} disagrees with its LID table`);
 	}
 	const bodies: SectionBody[] = [];
@@ -121,7 +123,7 @@ export function readContainer(bytes: Uint8Array): McfContainer {
 		throw new McfError("layout", at, `${bytes.length - at} bytes after the last section`);
 	if (u32le(bytes, 0x1c) !== sum) throw new McfError("checksum", 0x1c, "file checksum mismatch");
 	const header = {
-		build: latin1(slice(bytes, tableEnd, BUILD_LENGTH)).replace(/\0+$/, ""),
+		build: latin1(slice(bytes, tableEnd, buildLength)).replace(/\0+$/, ""),
 		lids: readLids(bytes, tableEnd),
 	};
 	return { kind, header, bodies };

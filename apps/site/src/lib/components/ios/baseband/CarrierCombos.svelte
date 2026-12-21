@@ -30,8 +30,7 @@
 </script>
 
 <fieldset class="hgroup" id="carriers">
-  <legend>Carriers with band combos ({carriers.length})</legend>
-  <p class="dimtext note">From band_combos_per_plmn.xml, with the bundles the OTA manifest routes each PLMN to.</p>
+  <legend>Carriers with Band Combos ({carriers.length})</legend>
   <div class="rowflex taglinks">{#each carriers as c (c.tag)}<a class="chip" href="#{c.tag}">{c.tag}</a>{/each}</div>
   {#each carriers as { tag, map, plmns, rows } (tag)}
     <section class="carrier" id={tag}>
@@ -47,7 +46,7 @@
         </div>
         {#if map.mvnoBundles.length}
           <details>
-            <summary class="dimtext">{map.mvnoBundles.length} MVNO bundles on these PLMNs</summary>
+            <summary class="dimtext">{map.mvnoBundles.length} MVNO bundles</summary>
             {#each map.mvnoBundles as n (n)}<SourceChip source={n} />{/each}
           </details>
         {/if}
@@ -67,7 +66,7 @@
       {/each}
     </section>
   {:else}
-    <p class="dimtext">No band_combos_per_plmn.xml in this package.</p>
+    <p class="dimtext">No band combos.</p>
   {/each}
 </fieldset>
 

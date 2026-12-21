@@ -22,7 +22,6 @@
     {@const all = await getRuleSources({ platform: params.platform, iso: null })}
     {@const f = fold(filter)}
     {@const shown = f ? all.filter((s) => [s.name, country(s.cc)].some((x) => fold(x).includes(f))) : all}
-    <p class="dimtext note">Parts of others.pb named by the SIM rule that selects them, with no carrier name.</p>
     <input class="grow" type="search" name="filter" placeholder="filter" aria-label="filter rules" bind:value={filter} />
     <RuleRows sources={shown} withCountry />
   </Pane>

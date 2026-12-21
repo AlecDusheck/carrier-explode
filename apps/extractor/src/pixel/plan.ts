@@ -54,12 +54,12 @@ export function planPixel(
 ): PixelDevice[] {
 	const { everythingSince, backfill: rule } = scope.android;
 	const since = everythingSince?.slice(0, 7) ?? null;
+	const isNew = (b: OtaBuild): boolean => since !== null && b.patch >= since;
 	const inScope = new Set(devices.filter((d) => pixelInScope(scope, d)).map((d) => d.code));
 	return page
 		.filter((d) => inScope.has(d.device) && isPhone(d))
 		.flatMap((d) => {
 			const general = d.builds.filter((b) => b.variant === undefined);
-			const isNew = (b: OtaBuild): boolean => since !== null && b.patch >= since;
 			return backfill(
 				rule,
 				general.filter((b) => !isNew(b)),

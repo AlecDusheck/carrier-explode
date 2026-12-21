@@ -3,14 +3,7 @@
 import * as v from "valibot";
 
 import { sha1Hex, sha256Hex, sha384Hex } from "@carrier-explode/binary";
-import {
-	contentId,
-	MANIFEST_URL,
-	manifestTables,
-	openIpcc,
-	parseManifest,
-	publishedOn,
-} from "@carrier-explode/decode-ios";
+import { contentId, manifestTables, openIpcc, parseManifest, publishedOn } from "@carrier-explode/decode-ios";
 import { fetchApple } from "@carrier-explode/http";
 import { otaFilesSchema } from "@carrier-explode/schema/records";
 import type { Digests, OtaFile, OtaListing, SourceKey } from "@carrier-explode/schema/types";
@@ -36,7 +29,7 @@ const otaFileSchema = otaFilesSchema.item;
 /** Null while the manifest is the one last indexed. Apple sends no ETag for it, so the bytes' sha1 is compared. */
 export async function checkAppleOta(env: Env): Promise<PipelineParams<"apple-ota"> | null> {
 	// A query of its own gets past a stale CDN copy.
-	const manifest = await fetchApple(`${MANIFEST_URL}?t=${Date.now()}`);
+	const manifest = await fetchApple(`${env.ENDPOINTS.appleOtaManifest}?t=${Date.now()}`);
 	const sha1 = sha1Hex(manifest);
 	if ((await otaPointer(env.BUCKET, "apple"))?.sha1 === sha1) return null;
 	await putOnce(env.BUCKET, keys.appleOtaManifest(sha1), manifest, "application/xml");

@@ -68,7 +68,7 @@ export const getRare = query(verSchema, scan.getRare);
 export const getFeaturePhones = query(features.featurePhones);
 /** The same phones grouped as the phone picker offers them. */
 export const getFeatureModels = query(features.featureModels);
-/** The phone `?phone=` names; any other text, like an unknown code, means the newest covered one the feature is on. */
+/** The phone `?phone=` names; any other text, like an unknown code, means the newest stand-in one the feature is on. */
 export const getFeaturePhone = query(
 	v.object({
 		phone: v.optional(v.pipe(v.string(), v.maxLength(64))),

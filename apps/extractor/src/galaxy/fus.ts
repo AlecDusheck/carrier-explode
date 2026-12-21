@@ -9,13 +9,12 @@ import { bytesToHex, u32le } from "@carrier-explode/binary";
 import { childText, parseXml, type XmlElement } from "@carrier-explode/decode-samsung";
 import { fetchWithRetry, HttpError } from "@carrier-explode/http";
 import { BurstRefusal } from "../errors.ts";
+import type { FusEndpoints } from "./ap.ts";
 import params from "./auth-param.dat";
 
-const SERVER = "https://neofussvr.sslcs.cdngc.net/";
 const INFORM = "NF_SmartDownloadBinaryInform.do";
 /** Where a firmware's phone is named and its build dated. */
-export const FUS_INFORM = `${SERVER}${INFORM}`;
-const CLOUD = "http://cloud-neofussvr.samsungmobile.com/NF_SmartDownloadBinaryForMass.do";
+export const fusInform = (endpoints: FusEndpoints): string => `${endpoints.server}${INFORM}`;
 const USER_AGENT = "SMART 2.0";
 
 const PARAMS = new Uint8Array(params);
@@ -178,6 +177,8 @@ export class FusSession {
 	/** The renewal in flight: downloads refused at once share it. */
 	private renewing: Promise<void> | undefined;
 
+	constructor(private readonly endpoints: FusEndpoints) {}
+
 	private authorization(): string {
 		return `FUS nonce="${this.nonce}", signature="${this.signature}", nc="", type="", realm=""`;
 	}
@@ -199,7 +200,7 @@ export class FusSession {
 	}
 
 	private async post(path: string, body: string): Promise<string> {
-		const res = await fetch(`${SERVER}${path}`, {
+		const res = await fetch(`${this.endpoints.server}${path}`, {
 			method: "POST",
 			headers: {
 				authorization: this.authorization(),
@@ -212,7 +213,7 @@ export class FusSession {
 		this.take(res);
 		const text = await res.text();
 		if (!res.ok) {
-			const e = new FusHttpError(`${SERVER}${path}`, res.status, text);
+			const e = new FusHttpError(`${this.endpoints.server}${path}`, res.status, text);
 			// Imperva's block page: FUS refuses a burst for some minutes.
 			throw res.status === 403 ? new BurstRefusal(e.message, { cause: e }) : e;
 		}
@@ -284,7 +285,7 @@ export class FusSession {
 	async download(start: number, end: number): Promise<ReadableStream<Uint8Array>> {
 		const readied = this.readied;
 		if (readied === undefined) throw new FusError("download before initDownload");
-		const url = `${CLOUD}?file=${readied.inform.modelPath}${readied.inform.binaryName}`;
+		const url = `${this.endpoints.download}?file=${readied.inform.modelPath}${readied.inform.binaryName}`;
 		const get = (): Promise<Response> =>
 			fetchWithRetry(url, {
 				headers: {

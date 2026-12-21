@@ -1,7 +1,5 @@
 {
 	"$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
-	// `cloudflare:workers` is a Workers runtime module, not a package.
-	"ignoreDependencies": ["cloudflare"],
 	"workspaces": {
 		// Claude Code runs the hooks .claude/settings.json names.
 		".": { "entry": ["tools/version-marks/generate.ts", ".claude/hooks/*.cjs"] },

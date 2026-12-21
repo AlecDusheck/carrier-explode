@@ -13,8 +13,8 @@ The API serves what this site shows as JSON, at no charge and without a key: <Ap
 
 ## Two layers
 
-- **Shared**: what is the same on every platform. Carriers, linked across platforms by the SIMs they claim; countries; concepts (VoLTE, 5G Standalone, Wi-Fi Calling…) and each carrier's feature states per phone; devices; SIM lookup; and comparisons of any two versions.
-- **Per platform**: Apple's carrier and country bundles, with per-phone override files as variants and OTA downloads beside IPSW builds; a Pixel's CarrierSettings per device, read over its build's default.pb, routed by carrier_list.pb; a Galaxy's CSC/OMC packs per sales code, with its firmware's modem configurations, which no SIM selects.
+- *Shared*: what is the same on every platform. Carriers, linked across platforms by the SIMs they claim; countries; concepts (VoLTE, 5G Standalone, Wi-Fi Calling…) and each carrier's feature states per phone; devices; SIM lookup; and comparisons of any two versions.
+- *Per platform*: Apple's carrier and country bundles, with per-phone override files as variants and OTA downloads beside IPSW builds; a Pixel's CarrierSettings per device, read over its build's default.pb, routed by carrier_list.pb; a Galaxy's CSC/OMC packs per sales code, with its firmware's modem configurations, which no SIM selects.
 
 ## URLs
 
@@ -52,7 +52,7 @@ Answers are cached at the edge until the index changes, which drops them. A vers
 
 ## Rate limits
 
-**300** requests per IP address in 10 seconds, counted together with this site's and at each Cloudflare location. Answers from the cache do not count. Past it, Cloudflare answers `429` with `Retry-After` and its own error page, not the JSON error shape, for 10 seconds.
+*300* requests per IP address in 10 seconds, counted together with this site's and at each Cloudflare location. Answers from the cache do not count. Past it, Cloudflare answers `429` with `Retry-After` and its own error page, not the JSON error shape, for 10 seconds.
 
 Please be respectful, and send a `User-Agent` that names your product. If you intend to use the service at high volume, please [contact](/wiki/credits#contact) Alec at `<alec> @ simplyalec.com` first.
 

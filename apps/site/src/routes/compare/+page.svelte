@@ -19,7 +19,7 @@
   import { COMPARE_VIEWS, nativeView } from "#lib/components/views.ts";
   import { fileChoices, pickPhoneRows, rowKey, type PhoneRow } from "#lib/apple/phones.ts";
   import { suggestedFirst, suggestions } from "#lib/counterparts.ts";
-  import { guessedVariant } from "#lib/guess.ts";
+  import { namedVariant } from "#lib/guess.ts";
   import { visitor } from "#lib/visitor.svelte.ts";
 
   const sp = $derived(page.url.searchParams);
@@ -75,7 +75,7 @@
         const { bundle } = g;
         if (bundle === null) return;
         const head = await getSourceHead({ source: bundle });
-        const line = guessedVariant(head.lines, g)?.code;
+        const line = namedVariant(head.lines, g)?.code;
         const al = line !== undefined && line !== head.line ? line : null;
         const rows = await rowsOf(await getSourceHead({ source: bundle, ...(al ? { line: al } : {}) }));
         const row = rows.find((r) => r.phones.some((p) => p.name === g.phone));
@@ -150,7 +150,7 @@
       {@render picker("Right", "b", b, itemsB, suggestB)}
 
       <div class="rowflex">
-        <button class="btn" onclick={swap} disabled={!sp.get("a") && !sp.get("b")}>Swap sides</button>
+        <button class="btn" onclick={swap} disabled={!sp.get("a") && !sp.get("b")}>Swap</button>
         {#if a && b && [a, b].every((x) => COMPARE_VIEWS[familyOf(x.source)].byFile)}
         <label class="lbl">
           File
@@ -179,8 +179,6 @@
             <native.View {...native.props} />
           {/if}
         </Pane>
-      {:else}
-        <p class="dimtext">Pick two sides, or one at two versions.</p>
       {/if}
     </Pane>
   </div>

@@ -84,7 +84,7 @@
     <legend>Carriers ({total})</legend>
     <FeatureTree groups={conceptTree(face)} tail={count} detail={who} opens={(n) => (givers.get(n.id)?.met.length ?? 0) + (givers.get(n.id)?.offered.length ?? 0) > 0} />
     <details class="all">
-      <summary>Every carrier</summary>
+      <summary>Every Carrier</summary>
       {@render carrierRows(m.rows.map((r) => ({ entry: r.entry, words: "" })))}
     </details>
     <ToneKey tones={["met", "offered", "unmet", "blank"]} line />

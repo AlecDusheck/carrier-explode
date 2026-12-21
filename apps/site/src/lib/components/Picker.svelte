@@ -75,7 +75,7 @@
       <div class="picker-section" role="presentation">No match</div>
     {/each}
     {#if found.length > shown.length}
-      <div class="picker-section" role="presentation">{found.length - shown.length} more: narrow the search</div>
+      <div class="picker-section" role="presentation">{found.length - shown.length} more</div>
     {/if}
   </div>
 </div>

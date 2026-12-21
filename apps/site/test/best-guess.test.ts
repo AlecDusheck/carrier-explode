@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { newestFirst, phonesOf, type DeviceCoverage, type NamedDevice } from "@carrier-explode/schema";
 import { sourceKey, type ReleasePlatform } from "@carrier-explode/schema/types";
-import { bestGuess, guessedVariant, type GuessInput } from "../src/lib/guess.ts";
+import { bestGuess, namedVariant, type GuessInput } from "../src/lib/guess.ts";
 import type { ModelChoice } from "../src/lib/phones.ts";
 
 // Names as production's device labels give them (October 2026).
@@ -29,14 +29,14 @@ const COVERAGE: readonly DeviceCoverage[] = [
 	{ device: "SM-S931U", countries: ["us"], modem: null },
 ];
 
-/** A platform's phones as the pickers offer them, newest first, every one covered. */
+/** A platform's phones as the pickers offer them, newest first, every one a stand-in. */
 function phonesOn(platform: ReleasePlatform): Pick<GuessInput, "phones" | "models"> {
 	const order = newestFirst(DEVICES[platform]);
 	const devices = DEVICES[platform].toSorted((a, b) => order(a.code, b.code));
 	const models: ModelChoice[] = phonesOf(platform, devices, COVERAGE).map((m) =>
 		Object.assign(m, { platform, label: m.name }),
 	);
-	return { models, phones: devices.map((d) => Object.assign({ covered: true }, d)) };
+	return { models, phones: devices.map((d) => Object.assign({ standIn: true }, d)) };
 }
 
 // Each country's carrier bundles on iOS, as its country page orders them (by brand, then name), as production lists them.
@@ -91,22 +91,23 @@ const guess = (
 ) => {
 	const i = input(device, country, network, platform);
 	const g = bestGuess(i);
-	return { g, variant: guessedVariant(i.models, g)?.code };
+	return { g, variant: namedVariant(i.models, g)?.code };
 };
 const ios = (name: string): string => sourceKey({ platform: "ios", kind: "carrier", name });
 
 describe("bestGuess", () => {
-	it("an iPhone in the US on AT&T: the newest iPhone's US variant, and AT&T's main bundle", () => {
+	it("an iPhone in the US on AT&T: the newest iPhone's US variant, which picks no line, and AT&T's main bundle", () => {
 		const { g, variant } = guess({ platform: "ios", model: undefined }, "us", "AT&T Mobility LLC", "ios");
 		expect(g).toEqual({
 			platform: "ios",
 			phone: "iPhone 18 Pro Max (US)",
+			phoneNamed: false,
 			country: "us",
 			carrier: "AT&T",
 			bundle: ios("ATT_US"),
 			fromNetwork: true,
 		});
-		expect(variant).toBe("iPhone19,3");
+		expect(variant).toBeUndefined();
 	});
 
 	it("a Galaxy reporting SM-S931B in Germany off a mobile network: its own phone, and Germany's first carrier", () => {
@@ -145,7 +146,7 @@ describe("bestGuess", () => {
 		expect(guess({ platform: null, model: undefined }, "de", null, "ios").g.phone).toBe("iPhone 18 Pro Max");
 	});
 
-	it("a Galaxy whose model the index lacks: the newest covered Galaxy's variant for the country", () => {
+	it("a Galaxy whose model the index lacks: the newest stand-in Galaxy's variant for the country", () => {
 		expect(guess({ platform: "samsung", model: "SM-X999Z" }, "us", null, "samsung").g.phone).toBe(
 			"Galaxy S25 (SM-S931U)",
 		);

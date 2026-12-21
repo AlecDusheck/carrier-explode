@@ -30,6 +30,10 @@ const varint = (n: number): number[] => {
 const label = (c: Component): string =>
 	`${c.rat === "NR" ? "n" : ""}${c.band}${c.dlClass}${c.ulClass ? `+${c.ulClass}` : ""}`;
 
+const field = (n: number, v: number): number[] => [(n << 3) | 0, ...varint(v)];
+
+const bytes = (n: number, b: readonly number[]): number[] => [(n << 3) | 2, ...varint(b.length), ...b];
+
 describe("decodeUeCap", () => {
 	it("reads EN-DC and NR CA combinations with per-carrier features", () => {
 		const f = decodeUeCap(fixture("uecap-combinations.pb"));
@@ -84,8 +88,6 @@ describe("decodeUeCap", () => {
 	});
 
 	it("keeps a group's header, each of its band lists, FeatureSet ids, per-carrier features and srstxswitch", () => {
-		const field = (n: number, v: number): number[] => [(n << 3) | 0, ...varint(v)];
-		const bytes = (n: number, b: readonly number[]): number[] => [(n << 3) | 2, ...varint(b.length), ...b];
 		const nr41 = (dlSet: number): number[] => [
 			...field(1, 10041),
 			...field(2, 1),

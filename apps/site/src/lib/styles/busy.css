@@ -28,8 +28,8 @@
 	width: 10px;
 	height: 10px;
 	border-radius: 50%;
-	border: 2px solid var(--shadow);
-	border-top-color: var(--dark);
+	border: 2px solid light-dark(var(--shadow), var(--light));
+	border-top-color: light-dark(var(--dark), var(--text-dim));
 	animation:
 		busy-in 0s 150ms backwards,
 		busy-spin 0.7s linear infinite;

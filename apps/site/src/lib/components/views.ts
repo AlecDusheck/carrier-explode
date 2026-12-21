@@ -50,7 +50,7 @@ const apple: PlatformView = {
 	Overview: () => import("./ios/tabs/Overview.svelte"),
 	OverviewChoice: () => import("./ios/OverviewChoice.svelte"),
 	tabs: {
-		alerts: tab("Emergency alerts", () => import("./ios/tabs/Alerts.svelte"), { versioned: false }),
+		alerts: tab("Emergency Alerts", () => import("./ios/tabs/Alerts.svelte"), { versioned: false }),
 		settings: tab("Settings", () => import("./ios/tabs/Settings.svelte"), {
 			Choice: () => import("./ios/PhoneChoice.svelte"),
 		}),
@@ -128,7 +128,7 @@ interface ReleaseView<P extends ReleasePlatform> {
 	/** What names the build at the top of its page. */
 	readonly Name: Lazy<{ release: ListedRelease }>;
 	/** The modems the build ships: what they are called, and what to say of them; null where no modem is read. */
-	readonly modems: { readonly title: string; readonly note: string | null; readonly none: string } | null;
+	readonly modems: { readonly title: string; readonly none: string } | null;
 	/** A modem's pages: its head, its overview, and its tabs. */
 	readonly modem: {
 		readonly Head: Lazy<ModemProps<P> & { tab: ModemTab | "" }>;
@@ -148,11 +148,7 @@ export const RELEASE_VIEWS: { readonly [P in ReleasePlatform]: ReleaseView<P> } 
 	ios: {
 		Table: () => import("./ios/BuildTable.svelte"),
 		Name: () => import("./ios/ReleasePicker.svelte"),
-		modems: {
-			title: "Modem packages",
-			note: "The modem defaults each iPhone starts from before its carrier bundle's modem file.",
-			none: "No modem packages extracted from this image yet.",
-		},
+		modems: { title: "Modem Packages", none: "None extracted." },
 		modem: {
 			Head: () => import("./ios/modem/Head.svelte"),
 			Overview: () => import("./ios/modem/Overview.svelte"),
@@ -165,8 +161,8 @@ export const RELEASE_VIEWS: { readonly [P in ReleasePlatform]: ReleaseView<P> } 
 			},
 		},
 		kinds: [
-			{ kind: "carrier", title: "Carrier bundles", unchanged: "No carrier bundle changes." },
-			{ kind: "country", title: "Country bundles", unchanged: "No country bundle changes." },
+			{ kind: "carrier", title: "Carrier Bundles", unchanged: "No carrier bundle changes." },
+			{ kind: "country", title: "Country Bundles", unchanged: "No country bundle changes." },
 		],
 		column: "Bundle",
 		unchanged: "No carrier or country bundle changes.",
@@ -175,14 +171,14 @@ export const RELEASE_VIEWS: { readonly [P in ReleasePlatform]: ReleaseView<P> } 
 	android: {
 		Table: () => import("./android/BuildTable.svelte"),
 		Name: () => import("./android/ReleaseName.svelte"),
-		modems: { title: "Modems", note: null, none: "No modem firmware extracted from this build yet." },
+		modems: { title: "Modems", none: "None extracted." },
 		modem: {
 			Head: () => import("./android/modem/Head.svelte"),
 			Overview: () => import("./android/modem/Overview.svelte"),
 			tabs: {},
 		},
 		kinds: [
-			{ kind: "carrier", title: "Carrier settings", unchanged: null },
+			{ kind: "carrier", title: "Carrier Settings", unchanged: null },
 			{ kind: "default", title: "Defaults", unchanged: null },
 		],
 		column: "Source",
@@ -192,17 +188,13 @@ export const RELEASE_VIEWS: { readonly [P in ReleasePlatform]: ReleaseView<P> } 
 	samsung: {
 		Table: () => import("./samsung/BuildTable.svelte"),
 		Name: () => import("./android/ReleaseName.svelte"),
-		modems: {
-			title: "Modems",
-			note: null,
-			none: "No modem read: this firmware's Exynos modem is encrypted.",
-		},
+		modems: { title: "Modems", none: "Exynos modem encrypted." },
 		modem: {
 			Head: () => import("./android/modem/Head.svelte"),
 			Overview: () => import("./android/modem/Overview.svelte"),
 			tabs: {},
 		},
-		kinds: [{ kind: "carrier", title: "Carrier packs", unchanged: null }],
+		kinds: [{ kind: "carrier", title: "Carrier Packs", unchanged: null }],
 		column: "Pack",
 		unchanged: "No carrier pack changes.",
 		shipped: "Packs",

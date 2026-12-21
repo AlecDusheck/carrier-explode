@@ -29,7 +29,7 @@
 </script>
 
 <div class="filters gap-above">
-  <input type="search" name="combo-filter" placeholder="n77 b66, or any text" aria-label="filter combos" bind:value={query} />
+  <input type="search" name="combo-filter" placeholder="filter" aria-label="filter combos" bind:value={query} />
   <select name="combo-type" aria-label="combo type" bind:value={type}>
     <option value="all">All types</option>
     {#each Object.entries(TYPES) as [t, label] (t)}<option value={t}>{label}</option>{/each}
@@ -52,7 +52,7 @@
           </td>
         </tr>
       {:else}
-        <tr><td colspan="6" class="dimtext">No combo matches.</td></tr>
+        <tr><td colspan="6" class="dimtext">No match.</td></tr>
       {/each}
     </tbody>
   </table>

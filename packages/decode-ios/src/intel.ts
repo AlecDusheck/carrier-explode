@@ -685,8 +685,9 @@ function decodeMnc(n: number, mcc: number, enc: PlmnEncoding): string | undefine
 	return `${m1}${m2}${m3 === 15 ? "" : m3}`;
 }
 
+const num = (c: IntelCell | undefined) => (c && !isIntelNode(c) ? c.int : undefined);
+
 function plmns(t: Building<IntelTable>) {
-	const num = (c: IntelCell | undefined) => (c && !isIntelNode(c) ? c.int : undefined);
 	const mccs = t.rows.map((r) => num(r.cells.mcc)).filter((x): x is number => x !== undefined);
 	if (!mccs.length) return;
 	// Packed PLMNs sit under a BCD mcc column in ecsr_whitelist; only the table's own values decide.

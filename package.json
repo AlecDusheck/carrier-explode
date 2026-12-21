@@ -14,11 +14,11 @@
 	},
 	"devDependencies": {
 		"@carrier-explode/tsconfig": "workspace:*",
-		"@types/node": "^22.20.3",
-		"knip": "6.39.0",
-		"oxfmt": "0.67.0",
-		"oxlint": "1.82.0",
-		"typescript": "^6.0.0"
+		"@types/node": "^26.6.12",
+		"knip": "6.57.0",
+		"oxfmt": "0.83.0",
+		"oxlint": "1.98.0",
+		"typescript": "^6.0.3"
 	},
-	"packageManager": "pnpm@10.19.0"
+	"packageManager": "pnpm@12.30.1"
 }

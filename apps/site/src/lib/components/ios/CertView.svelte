@@ -28,7 +28,7 @@
         </tr>
         <tr><td class="k">Key</td><td>{key(c)}</td></tr>
         <tr><td class="k">Signature</td><td>{c.signatureAlgorithm}</td></tr>
-        {#if c.isCA !== undefined}<tr><td class="k">CA</td><td>{c.isCA ? "yes (may issue certificates)" : "no"}</td></tr>{/if}
+        {#if c.isCA !== undefined}<tr><td class="k">CA</td><td>{c.isCA ? "yes" : "no"}</td></tr>{/if}
         <tr><td class="k">Serial</td><td class="mono">{c.serial}</td></tr>
       </tbody>
     </table>

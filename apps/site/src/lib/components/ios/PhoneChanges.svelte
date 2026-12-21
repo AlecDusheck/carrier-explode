@@ -14,9 +14,9 @@
   {#if !c}
     <span class="dimtext">none</span>
   {:else if g.status === "new"}
-    new for this phone
+    new
   {:else if g.status === "absent"}
-    <span class="dimtext">not in that version</span>
+    <span class="dimtext">not present</span>
   {:else if c.kind === "same"}
     <span class="dimtext">no change</span>
   {:else if c.kind === "changed"}
@@ -28,7 +28,6 @@
 
 <fieldset class="hgroup">
   <legend>Phones ({changes.length})</legend>
-  <p class="dimtext note">Each phone's own settings and modem file, against what that phone had before.</p>
   <table class="grid">
     <thead><tr><th>Phones</th><th>Settings</th><th>Modem file</th></tr></thead>
     <tbody>

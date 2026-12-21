@@ -1,7 +1,7 @@
 /** Devices grouped into phones, each told from its siblings by what the index knows of it. */
 
 import { deviceCoverage } from "@carrier-explode/db";
-import { phonesOf, type DeviceCoverage, type NamedDevice } from "@carrier-explode/schema";
+import { phonesOf, type DeviceCoverage, type NamedDevice, type PhoneModel } from "@carrier-explode/schema";
 import type { Platform, ReleasePlatform } from "@carrier-explode/schema/types";
 import type { ModelChoice } from "#lib/phones.ts";
 import { cached, perRequest } from "./cache";
@@ -15,10 +15,10 @@ const coverageOf = perRequest(async (platform: ReleasePlatform): Promise<DeviceC
 export async function modelChoices(
 	platform: ReleasePlatform,
 	devices: readonly NamedDevice[],
-	label: (name: string) => string,
+	label: (phone: PhoneModel) => string,
 	shownAs: Platform,
 ): Promise<ModelChoice[]> {
 	return phonesOf(platform, devices, await coverageOf(platform)).map((p) =>
-		Object.assign(p, { platform: shownAs, label: label(p.name) }),
+		Object.assign(p, { platform: shownAs, label: label(p) }),
 	);
 }

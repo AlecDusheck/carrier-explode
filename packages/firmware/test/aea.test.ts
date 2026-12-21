@@ -76,6 +76,11 @@ async function decrypt(
 	return { size: s.size, segments };
 }
 
+async function* prologueOnly(): AsyncGenerator<Uint8Array> {
+	yield ARCHIVE.subarray(0, PROLOGUE);
+	throw new Error("read past the prologue");
+}
+
 describe("openAea", () => {
 	it("decrypts and inflates every segment, in order", async () => {
 		const got = await decrypt(ARCHIVE);
@@ -85,10 +90,6 @@ describe("openAea", () => {
 	});
 
 	it("knows the size from the prologue alone", async () => {
-		async function* prologueOnly(): AsyncGenerator<Uint8Array> {
-			yield ARCHIVE.subarray(0, PROLOGUE);
-			throw new Error("read past the prologue");
-		}
 		const s = await openAea(prologueOnly(), async () => SYM_KEY);
 		expect(s.size).toBe(PLAIN_SIZE);
 	});

@@ -12,7 +12,7 @@
 </script>
 
 <fieldset class="hgroup">
-  <legend>Android builds ({builds.length})</legend>
+  <legend>Android Builds ({builds.length})</legend>
   <table class="grid">
     <thead><tr><th>Android</th><th>Phones</th><th>Build</th><th>Carriers</th></tr></thead>
     <tbody>
@@ -24,7 +24,7 @@
           <td>{carriers.get(b.id) ?? ""}</td>
         </tr>
       {:else}
-        <tr><td colspan="4" class="dimtext">No Pixel builds held.</td></tr>
+        <tr><td colspan="4" class="dimtext">No builds.</td></tr>
       {/each}
     </tbody>
   </table>

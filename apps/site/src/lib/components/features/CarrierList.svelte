@@ -64,10 +64,10 @@
         <td><FeatureStatus state={r.state} defaulted={r.defaulted} /></td>
       </tr>
     {:else}
-      <tr><td colspan="2" class="dimtext">No carrier matches.</td></tr>
+      <tr><td colspan="2" class="dimtext">No match.</td></tr>
     {/each}
   </tbody>
 </table>
 {#if !filter && !everywhere && local.length && local.length < named.length}
-  <p><button type="button" onclick={() => (everywhere = true)}>Show every country ({named.length - local.length} more carriers)</button></p>
+  <p><button type="button" onclick={() => (everywhere = true)}>Show {named.length - local.length} more carriers</button></p>
 {/if}

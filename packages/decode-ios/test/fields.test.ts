@@ -244,9 +244,9 @@ describe("field formats", () => {
 	});
 });
 
-describe("IMSConfig keys resolve through the IMS registry", () => {
-	const imsOf = (bundle: string) => record(plistOf(bundle, "carrier.plist").IMSConfig);
+const imsOf = (bundle: string) => record(plistOf(bundle, "carrier.plist").IMSConfig);
 
+describe("IMSConfig keys resolve through the IMS registry", () => {
 	it("types, defaults and enum values under real ATT_RedPocket paths", () => {
 		const sig = record(imsOf("watch-redpocket.ipcc").Signaling);
 		expect(sig.AccessBarringType).toBe("ACB");

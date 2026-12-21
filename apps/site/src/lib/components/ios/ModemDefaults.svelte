@@ -32,13 +32,9 @@
   {#if d.missing}
     {#if d.build}<p class="dimtext note">No {phone} modem package stored for {d.build}.</p>{/if}
   {:else if d.tags.length || d.overrides.length}
-    {@const pkg = modemHref("ios", d.build, d.family.code)}
     {#if d.tags.length}
       <fieldset class="hgroup" id="modem">
-        <legend>Band combos</legend>
-        <p class="dimtext note">
-          What the <a href={pkg}>iOS {d.version} {d.family.name} package</a> advertises on this carrier's networks.
-        </p>
+        <legend>Band Combos</legend>
         {#each d.tags as t (t.tag)}
           <div class="rowflex">
             <a class="chip" href="{modemHref('ios', d.build, d.family.code, 'carriers')}#{t.tag}"><b>{t.tag}</b></a>
@@ -50,8 +46,7 @@
     {/if}
 
     <fieldset class="hgroup">
-      <legend>Modem defaults this file replaces</legend>
-      <p class="dimtext note">Files the <a href={pkg}>package</a> ships at the EFS paths this bundle's .der.pri writes.</p>
+      <legend>Replaced Modem Defaults</legend>
       {#if d.overrides.length}
         <!-- The .der.pri column only earns its place when more than one file is in play. -->
         {@const several = new Set(d.overrides.map((o) => o.pri)).size > 1}
@@ -76,9 +71,9 @@
           </table>
         </div>
       {:else}
-        <p class="dimtext note">It writes none of the package's files.</p>
+        <p class="dimtext note">None.</p>
       {/if}
-      {#if d.otherXml}<p class="dimtext note">{d.otherXml} more XML values set paths the package leaves unset.</p>{/if}
+      {#if d.otherXml}<p class="dimtext note">{d.otherXml} more XML values at paths the package leaves unset.</p>{/if}
 
       {#if selection}
         <div id="override" class="override">
@@ -102,7 +97,7 @@
             </div>
             {#if o.rows.length}
               <details class="more">
-                <summary>Changed lines ({o.rows.length})</summary>
+                <summary>Changed Lines ({o.rows.length})</summary>
                 <DiffRows rows={o.rows} head="Line" left="Package" right="Bundle" lines />
               </details>
             {/if}

@@ -5,7 +5,7 @@ description: "The carrier pack each sales code gets in a Galaxy firmware's CSC: 
 updated: 2026-10-06
 ---
 
-A **carrier pack** is one sales code's carrier settings in a Galaxy firmware: its APNs, feature switches and the SIMs it is for. Samsung names each by a three-letter sales code (`TMB`, `VZW`, `ATT`). This site lists them as [Galaxy carriers](/samsung/carriers).
+A *carrier pack* is one sales code's carrier settings in a Galaxy firmware: its APNs, feature switches and the SIMs it is for. Samsung names each by a three-letter sales code (`TMB`, `VZW`, `ATT`). This site lists them as [Galaxy carriers](/samsung/carriers).
 
 ## Where it comes from
 

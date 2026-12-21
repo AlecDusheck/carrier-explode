@@ -70,7 +70,7 @@ export const deviceOrder = async (platform: Platform): Promise<DeviceOrder> =>
 
 /** A platform's releases, newest first. */
 export const releasesOf = perRequest(async (platform: ReleasePlatform): Promise<ListedRelease[]> =>
-	cached(`releases:v1:${platform}:${await indexVersion()}`, async () => {
+	cached(`releases:v2:${platform}:${await indexVersion()}`, async () => {
 		const d = await db();
 		return everyPage(
 			(page: Page<string>) => releaseList(d, platform, page),
@@ -253,11 +253,12 @@ interface ChangeReaders<D> {
 	readonly comparison: (av: Ver | null, bv: Ver) => Promise<VersionChanges<D>>;
 }
 
+const named = async (v: Ver): Promise<Version> => {
+	const r = await resolve(v);
+	return versionOf(r, r.entry);
+};
+
 export function versionChanges<T, D>(read: ReadVersion<T>, diff: (a: T | null, b: T) => D): ChangeReaders<D> {
-	const named = async (v: Ver): Promise<Version> => {
-		const r = await resolve(v);
-		return versionOf(r, r.entry);
-	};
 	const comparison = async (av: Ver | null, bv: Ver): Promise<VersionChanges<D>> => {
 		const [a, b, va, vb] = await Promise.all([
 			av ? read(av) : null,

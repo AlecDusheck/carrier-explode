@@ -16,8 +16,8 @@
 	},
 	"devDependencies": {
 		"@carrier-explode/tsconfig": "workspace:*",
-		"@types/node": "^22.20.3",
-		"typescript": "^6.0.0",
-		"vitest": "^5.0.3"
+		"@types/node": "^26.6.12",
+		"typescript": "^6.0.3",
+		"vitest": "^5.1.2"
 	}
 }

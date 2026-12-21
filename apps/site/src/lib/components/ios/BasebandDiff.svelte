@@ -32,7 +32,7 @@
         </summary>
         {#if p.rows.length}
           <DiffRows rows={p.rows} head="At" lines />
-          {#if p.truncated}<p class="dimtext more-rows">More rows than shown.</p>{/if}
+          {#if p.truncated}<p class="dimtext more-rows">Truncated.</p>{/if}
         {/if}
       </details>
     {/each}
@@ -40,7 +40,7 @@
     <p class="dimtext">Nothing matches.</p>
   {/each}
 {:else}
-  <p class="dimtext flush">The two packages summarise identically.</p>
+  <p class="dimtext flush">Identical.</p>
 {/if}
 
 <style>

@@ -11,6 +11,7 @@ import {
 	contentId,
 	openIpcc,
 	packIpcc,
+	unionPlists,
 	type UnpackedBundle,
 	type UnpackedFile,
 } from "@carrier-explode/decode-ios";
@@ -88,6 +89,9 @@ export async function packBundle(b: UnpackedBundle): Promise<PackedBundle> {
 /** `overrides_D93_D94.plist`, `.der.pri`, and their `signatures/` entries: each IPSW carries only its own phones'. */
 const isOverride = (path: string): boolean => /(^|\/)overrides_[^/]+$/.test(path);
 
+/** An override plist several IPSWs share, some copies with keys others lack. */
+const isOverridePlist = (path: string): boolean => /^overrides_[^/]+\.plist$/.test(path);
+
 interface Seen {
 	readonly file: UnpackedFile;
 	readonly sha: string;
@@ -95,7 +99,8 @@ interface Seen {
 
 /**
  * A build's bundle is the union of its IPSWs' copies, each read only when the one before it is merged: a build's
- * Default.bundle is ~13 MB a copy, one per IPSW. Fails on any difference but an override file some copies lack.
+ * Default.bundle is ~13 MB a copy, one per IPSW. Fails on any difference but an override file some copies lack, or an
+ * override plist whose copies differ by keys one lacks.
  */
 export async function mergeCopies(
 	copies: ReadonlyArray<() => Promise<UnpackedBundle>>,
@@ -117,8 +122,12 @@ export async function mergeCopies(
 			if (have === undefined) {
 				if (i > 0 && !isOverride(file.path)) throw missing(file.path, sha, 0);
 				seen.set(file.path, { file, sha });
-			} else if (have.sha !== sha)
-				throw new Error(`${where(file.path)} differs between IPSWs: sha256 ${have.sha} vs ${sha}`);
+			} else if (have.sha !== sha) {
+				if (!isOverridePlist(file.path))
+					throw new Error(`${where(file.path)} differs between IPSWs: sha256 ${have.sha} vs ${sha}`);
+				const bytes = unionPlists(have.file.bytes, file.bytes, where(file.path));
+				seen.set(file.path, { file: { ...file, bytes }, sha: await sha256Hex(bytes) });
+			}
 		}
 		for (const [path, { sha }] of seen) if (!isOverride(path) && !here.has(path)) throw missing(path, sha, i);
 	}

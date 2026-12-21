@@ -8,6 +8,7 @@ import { keys } from "@carrier-explode/storage";
 import { ruleRows, type SelectionRule } from "#lib/settings.ts";
 import { cached } from "../cache";
 import { copiesOfEntry, releasesOf, type Resolved } from "../catalog";
+import { indexVersion } from "../db";
 import { readBytes, readJson } from "../store";
 
 export const CARRIER_LIST = "carrier_list.pb";
@@ -34,19 +35,25 @@ async function buildOf(r: Resolved): Promise<string> {
 /** The carrier list of the version's build on its device, with the rules naming the version's source. */
 export async function carrierListOf(r: Resolved): Promise<CarrierListView> {
 	const build = await buildOf(r);
-	const key = keys.release("android", build, r.line);
-	const release = await readJson(key, releaseSchema);
-	if (release?.platform !== "android") error(500, `${key} is not a Pixel release record.`);
-	return cached(`carrierlist:v1:${release.carrierList}:${r.key}`, async () => {
-		const bytes = await readBytes(keys.obj(release.carrierList));
-		if (!bytes) error(500, `${keys.obj(release.carrierList)} is not in the bucket.`);
+	return cached(`carrierlist:v2:${build}:${r.line}:${r.key}:${await indexVersion()}`, async () => {
+		const key = keys.release("android", build, r.line);
+		const release = await readJson(key, releaseSchema);
+		if (release?.platform !== "android") error(500, `${key} is not a Pixel release record.`);
+		return carrierListAt(release.carrierList, r.key);
+	});
+}
+
+function carrierListAt(sha: string, source: Resolved["key"]): Promise<CarrierListView> {
+	return cached(`carrierlist:v1:${sha}:${source}`, async () => {
+		const bytes = await readBytes(keys.obj(sha));
+		if (!bytes) error(500, `${keys.obj(sha)} is not in the bucket.`);
 		const list = decodeCarrierList(bytes);
 		const routed: Readonly<Partial<Record<string, readonly SimRule[]>>> = carrierListRoutes(list);
 		return {
 			version: list.version ?? null,
 			total: list.entries.length,
 			size: bytes.length,
-			rules: ruleRows(routed[r.key] ?? []),
+			rules: ruleRows(routed[source] ?? []),
 		};
 	});
 }

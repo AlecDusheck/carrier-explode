@@ -324,14 +324,14 @@ describe("MMS proxy", () => {
 	});
 });
 
-describe("the carrier's status-bar name", () => {
-	const named = (images: ReadonlyArray<Record<string, string>>) =>
-		iosProfile(
-			bundle("TIM_br", { "carrier.plist": { StatusBarImages: images } }),
-			{ platform: "ios", kind: "carrier", name: "TIM_br" },
-			"sha",
-		).identity.display;
+const named = (images: ReadonlyArray<Record<string, string>>) =>
+	iosProfile(
+		bundle("TIM_br", { "carrier.plist": { StatusBarImages: images } }),
+		{ platform: "ios", kind: "carrier", name: "TIM_br" },
+		"sha",
+	).identity.display;
 
+describe("the carrier's status-bar name", () => {
 	it("is the name most StatusBarImages entries show, not the first's", () => {
 		// TIM_br 72.0: the network's TIM shows as VIVO in one entry, TIM in three.
 		expect(

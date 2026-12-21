@@ -19,6 +19,7 @@ import {
 	sortPhones,
 	type PhoneFile,
 } from "../src/lib/apple/phones.ts";
+import type { ReleaseOf } from "../src/lib/naming.ts";
 import { withPhones } from "./fixtures/devices.ts";
 
 // As ipsw.me names them.
@@ -191,11 +192,27 @@ describe("an MVNO set's override files", () => {
 	});
 });
 
+const iosBuild = (id: string, prerelease: boolean, general = true): ReleaseOf<"ios"> => ({
+	platform: "ios",
+	id,
+	version: "27.2",
+	label: "27.2",
+	prerelease,
+	released: "2026-10-26",
+	devices: [],
+	sourceCount: 0,
+	sortKey: id,
+	modemFamilies: [],
+	general,
+	modemsBefore: [],
+});
+
 describe("the release an OTA version is read against", () => {
-	it("is the newest public release, else the newest beta", () => {
-		const beta = { id: "24B5099f", prerelease: true },
-			release = { id: "24A446", prerelease: false };
-		expect(readAgainst([beta, release])?.id).toBe("24A446");
+	it("is the newest public release everyone gets, else the newest beta", () => {
+		const duo = iosBuild("24B91020", false, false),
+			beta = iosBuild("24B5099f", true),
+			release = iosBuild("24A446", false);
+		expect(readAgainst([duo, beta, release])?.id).toBe("24A446");
 		expect(readAgainst([beta])?.id).toBe("24B5099f");
 		expect(readAgainst([])).toBeUndefined();
 	});

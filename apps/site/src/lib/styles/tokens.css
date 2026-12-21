@@ -8,6 +8,7 @@
 	--dark: light-dark(#7c7a6e, #000000);
 	--text: light-dark(#073642, #dedede);
 	--text-dim: light-dark(#52676e, #9c9c9c);
+	--disabled: light-dark(#b8b09a, #6a6a6a);
 	--sel: #1a6aa8;
 	--sel-text: #fdf6e3;
 	--desktop: light-dark(#e4ddc5, #161616);

@@ -86,7 +86,6 @@
               <p class="answer">
                 {yours.brand} on the {phone.name}: <FeatureStatus state={yours.state} defaulted={yours.defaulted} />
               </p>
-              <p class="dimtext">Not yours? Find it below.</p>
             {/if}
 
             {@const offered = rows.filter((r) => offers(r.state)).length}
@@ -96,9 +95,9 @@
             {@const byDefault = rows.filter((r) => offers(r.state) && r.defaulted?.layer === "default.pb" && r.defaulted.part === "all").length}
             <h2>Carriers</h2>
             <p>
-              <b>{offered} carrier{offered === 1 ? "" : "s"}</b> offer {feature.name} on the {phone.name}{#if byDefault}{" "}({byDefault} of them by the build's default){/if}{#if notOffered}, and {notOffered} don't{/if}.
-              {#if unset}<span class="dimtext">{unset} leave it unset.</span>{/if}
-              {#if unknown}<span class="dimtext">For {unknown} more we don't have the carrier's settings for the {phone.name} yet, so they show as unknown.</span>{/if}
+              <b>{offered} carrier{offered === 1 ? "" : "s"}</b> offer {feature.name} on the {phone.name}{#if byDefault}, {byDefault} by default{/if}{#if notOffered}; {notOffered} don't{/if}.
+              {#if unset}<span class="dimtext">{unset} unset.</span>{/if}
+              {#if unknown}<span class="dimtext">{unknown} unknown.</span>{/if}
             </p>
             <CarrierList
               rows={hideNo ? rows.filter((r) => r.state !== "no") : rows}
@@ -106,7 +105,7 @@
               column={feature.name}
             >
               {#snippet filters()}
-                {#if notOffered}<label class="lbl"><input type="checkbox" name="hide-no" bind:checked={hideNo} /> Hide carriers that don't offer it</label>{/if}
+                {#if notOffered}<label class="lbl"><input type="checkbox" name="hide-no" bind:checked={hideNo} /> Hide not offered</label>{/if}
               {/snippet}
             </CarrierList>
           {/if}
@@ -123,7 +122,7 @@
         {@const phone = await getFeaturePhone({ phone: page.url.searchParams.get("phone") ?? undefined, slug: feature.slug })}
         {@const others = FEATURE_PAGES.filter((x) => x.slug !== feature.slug && (!phone || x.platforms.includes(phone.platform)))}
         {#if others.length}
-          <h2>Other features</h2>
+          <h2>Other Features</h2>
           <ul class="others">
             {#each others as x (x.slug)}
               <li><a href={link(`/features/${x.slug}`) + page.url.search}>{x.name}</a></li>

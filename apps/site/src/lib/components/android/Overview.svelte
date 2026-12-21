@@ -21,7 +21,7 @@
   {#snippet side()}<SourceFeatures {at} tabOf={(key) => (key.startsWith("apns[") ? "apns" : "settings")} phones={[at.line]} file={null} />{/snippet}
 
   <fieldset class="hgroup">
-    <legend>Carrier settings</legend>
+    <legend>Carrier Settings</legend>
     <table class="grid fit">
       <tbody>
         <tr><td class="k">File</td><td class="mono"><a href={versionHref(at, "files", v.file.path)}>{v.file.path}</a></td></tr>
@@ -29,14 +29,14 @@
       </tbody>
     </table>
     <details class="more">
-      <summary>Digest and source</summary>
+      <summary>Digest and Source</summary>
       <table class="grid">
         <tbody><tr><td class="k">SHA-256</td><td class="mono">{v.file.sha}</td></tr></tbody>
       </table>
       <Copies entry={v.entry} />
     </details>
     {#if v.unknownFields}
-      <div class="banner">{v.unknownFields} {v.unknownFields === 1 ? "field" : "fields"} this site's decoder does not know: the file is newer than its proto.</div>
+      <div class="banner">{v.unknownFields} unknown {v.unknownFields === 1 ? "field" : "fields"}.</div>
     {/if}
   </fieldset>
 

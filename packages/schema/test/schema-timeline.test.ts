@@ -476,6 +476,31 @@ describe("phoneStates", () => {
 		]);
 	});
 
+	it("gives an iPhone its own line's head where a build for some phones is newer than the main line's", () => {
+		const copies = [
+			shipped(release("24B119", "2026-10-26"), "general", "73.0"),
+			shipped(release("24B91020", "2026-10-26"), "duo", "73.0", "iPhone18,1"),
+			shipped(release("22D8082", "2025-03-11"), "old", "70.0", "iPhone13,2"),
+			shipped(release("23A1", "2025-09-15"), "only", "1.0", "iPhone12,8"),
+		];
+		const heads = phoneHeads(
+			{ source: IOS, copies, timeline: sourceTimeline(copies), order: ORDER, base: [] },
+			["iPhone18,1", "iPhone13,2", "iPhone12,8", "iPhone10,1"],
+		);
+		expect(Object.fromEntries([...heads].map(([p, h]) => [p, h.sha]))).toEqual({
+			"iPhone18,1": "duo",
+			"iPhone13,2": "general",
+			"iPhone12,8": "general",
+			"iPhone10,1": "general",
+		});
+		const onlyPhones = copies.slice(1);
+		const phoneOnly = phoneHeads(
+			{ source: IOS, copies: onlyPhones, timeline: sourceTimeline(onlyPhones), order: ORDER, base: [] },
+			["iPhone18,1", "iPhone10,1"],
+		);
+		expect([...phoneOnly.keys()]).toEqual(["iPhone18,1"]);
+	});
+
 	it("turns EVS and ViLTE off with VoLTE off, whatever the file sets for them", () => {
 		const copies = [shipped(release("24A1", "2026-09-15"), "i5", "73.0")];
 		const phones: Phone[] = [{ code: "iPhone18,1", boards: ["V53AP"], has5g: true }];
@@ -755,6 +780,35 @@ describe("profileFacts", () => {
 	});
 });
 
+const derive = (cs: readonly SourceCopy[]): unknown => {
+	const timeline = sourceTimeline(cs);
+	const heads = phoneHeads({ source: ANDROID, copies: cs, timeline, order: ORDER, base: [] }, [
+		"frankel",
+		"tokay",
+		"oriole",
+	]);
+	const shippedIn = (id: string): ShippedCopy[] =>
+		cs.flatMap((c) => {
+			const e =
+				c.kind === "release" && c.release.id === id
+					? timeline.find((x) => x.line === c.line && x.sha === c.sha && x.version === c.version)
+					: undefined;
+			return e === undefined
+				? []
+				: [{ source: "android:carrier:test_us", line: c.line, sha: c.sha, slug: e.slug }];
+		});
+	return {
+		timeline,
+		head: head(ANDROID, timeline, ORDER),
+		updated: lastChanged(timeline),
+		heads: [...heads],
+		states: phoneStates(heads, () => phoneProfile(ANDROID, states("on")), [
+			{ code: "tokay", boards: [], has5g: false },
+		]),
+		changes: releaseChanges(shippedIn("CP3A.1"), shippedIn("CP3A.2"), ORDER),
+	};
+};
+
 describe("indexing a unit twice", () => {
 	it("derives identical rows, whatever order the index returns the copies in", () => {
 		const copies = [
@@ -768,34 +822,6 @@ describe("indexing a unit twice", () => {
 			]),
 			listed("s10", "41", "2026-09-18", "tokay"),
 		];
-		const derive = (cs: readonly SourceCopy[]): unknown => {
-			const timeline = sourceTimeline(cs);
-			const heads = phoneHeads({ source: ANDROID, copies: cs, timeline, order: ORDER, base: [] }, [
-				"frankel",
-				"tokay",
-				"oriole",
-			]);
-			const shippedIn = (id: string): ShippedCopy[] =>
-				cs.flatMap((c) => {
-					const e =
-						c.kind === "release" && c.release.id === id
-							? timeline.find((x) => x.line === c.line && x.sha === c.sha && x.version === c.version)
-							: undefined;
-					return e === undefined
-						? []
-						: [{ source: "android:carrier:test_us", line: c.line, sha: c.sha, slug: e.slug }];
-				});
-			return {
-				timeline,
-				head: head(ANDROID, timeline, ORDER),
-				updated: lastChanged(timeline),
-				heads: [...heads],
-				states: phoneStates(heads, () => phoneProfile(ANDROID, states("on")), [
-					{ code: "tokay", boards: [], has5g: false },
-				]),
-				changes: releaseChanges(shippedIn("CP3A.1"), shippedIn("CP3A.2"), ORDER),
-			};
-		};
 		const once = derive(copies);
 		expect(derive(copies)).toEqual(once);
 		expect(derive(copies.toReversed())).toEqual(once);

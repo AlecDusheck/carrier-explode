@@ -39,8 +39,8 @@
       {@const items: TabLink[] = [
         [href(), "Overview"],
         [href("carriers"), "Carriers"],
-        [href("policy"), `Policy files (${bb.files.filter(isTextFile).length})`],
-        ...(bb.mdb ? [[href("networks"), "Network databases"] satisfies TabLink] : []),
+        [href("policy"), `Policy Files (${bb.files.filter(isTextFile).length})`],
+        ...(bb.mdb ? [[href("networks"), "Network Databases"] satisfies TabLink] : []),
         [href("configs"), "Configs"],
         [href("changes"), "Changes"],
       ]}

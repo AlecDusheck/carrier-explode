@@ -1,11 +1,6 @@
-/** Downloads from Apple's hosts, the one place the allow-list lives. */
+/** Downloads from Apple's hosts. */
 
 import { fetchWithRetry, type RetryOptions } from "./fetch.ts";
-
-// updates.cdn-apple.com, appldnld.apple.com, and the 2008-era appldnld.apple.com.edgesuite.net
-const APPLE_HOST = /(^|\.)(cdn-)?apple\.com(\.edgesuite\.net)?$/;
-
-export const isAppleHost = (host: string): boolean => APPLE_HOST.test(host);
 
 const isAbort = (e: unknown): boolean => e instanceof DOMException && e.name === "AbortError";
 
@@ -16,7 +11,6 @@ export async function fetchApple(
 	opts: RetryOptions = {},
 ): Promise<Uint8Array<ArrayBuffer>> {
 	const first = new URL(url);
-	if (!isAppleHost(first.hostname)) throw new TypeError(`${first.href}: not an Apple host`);
 	const get = async (u: URL): Promise<Uint8Array<ArrayBuffer>> =>
 		new Uint8Array(await (await fetchWithRetry(u, init, opts)).arrayBuffer());
 	try {

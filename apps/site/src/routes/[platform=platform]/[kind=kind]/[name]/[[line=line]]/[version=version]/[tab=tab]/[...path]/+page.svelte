@@ -11,10 +11,8 @@
 </script>
 
 <div class="scroll pad">
-  {#if body}
-    <Pane awaiting={{ kind: "decode", name: params.path.split("/").pop() || at.ref.name }}>
-      {@const Body = (await body()).default}
-      <Body {at} path={params.path} />
-    </Pane>
-  {/if}
+  <Pane awaiting={{ kind: "decode", name: params.path.split("/").pop() || at.ref.name }}>
+    {@const Body = body ? (await body()).default : null}
+    {#if Body}<Body {at} path={params.path} />{/if}
+  </Pane>
 </div>

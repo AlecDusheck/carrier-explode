@@ -1,4 +1,4 @@
-/** What a release changed: its sources against its platform's previous release, every device counted. */
+/** What a release changed: its sources against the release before it, every device counted. */
 
 import { newestOf, type DeviceOrder } from "./devices.ts";
 import type { EntryRef, SourceKey } from "./types.ts";
@@ -9,7 +9,7 @@ export interface ShippedCopy extends EntryRef {
 	readonly sha: string;
 }
 
-/** How a release changed a source against its platform's previous release. */
+/** How a release changed a source against the release before it. */
 export type ReleaseChange = { readonly source: SourceKey } & (
 	| { readonly kind: "added"; readonly to: EntryRef }
 	| { readonly kind: "removed"; readonly from: EntryRef }
@@ -22,7 +22,7 @@ interface Carried {
 	readonly at: EntryRef;
 }
 
-/** The entry on the newest device's line (Apple ships on its main line alone). */
+/** The entry on the newest device's line (an iOS build ships the same content on each of its lines). */
 function carried(copies: readonly ShippedCopy[], order: DeviceOrder): Map<SourceKey, Carried> {
 	return new Map(
 		[...Map.groupBy(copies, (c) => c.source)].flatMap(([source, shipped]) => {
@@ -38,7 +38,7 @@ function carried(copies: readonly ShippedCopy[], order: DeviceOrder): Map<Source
 	);
 }
 
-/** `now`'s changes against `previous`, the release before it on its platform; a platform's first release has none. */
+/** `now`'s changes against `previous`, the release before it; a release with none before it has none. */
 export function releaseChanges(
 	previous: readonly ShippedCopy[] | null,
 	now: readonly ShippedCopy[],

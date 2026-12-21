@@ -11,7 +11,7 @@
 </script>
 
 <fieldset class="hgroup">
-  <legend>Galaxy firmware ({builds.length})</legend>
+  <legend>Galaxy Firmware ({builds.length})</legend>
   <table class="grid">
     <thead><tr><th>Android</th><th>Phones</th><th>Build</th><th>Packs</th></tr></thead>
     <tbody>
@@ -23,7 +23,7 @@
           <td>{b.sourceCount}</td>
         </tr>
       {:else}
-        <tr><td colspan="4" class="dimtext">No Galaxy firmware held.</td></tr>
+        <tr><td colspan="4" class="dimtext">No builds.</td></tr>
       {/each}
     </tbody>
   </table>

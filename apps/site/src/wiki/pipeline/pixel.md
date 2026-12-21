@@ -5,7 +5,7 @@ description: "How this site reads Pixel carrier files: each Pixel's full OTA rea
 updated: 2026-10-06
 ---
 
-**Pixel ingest** is how this site gets a Pixel's [CarrierSettings](/wiki/android/carrier-settings) and [modem configuration](/wiki/android/pixel-modem): from the full OTA image of each in-scope Pixel, one Pixel and build at a time, and from the newer files Google's carrier settings update service names for a build.
+*Pixel ingest* is how this site gets a Pixel's [CarrierSettings](/wiki/android/carrier-settings) and [modem configuration](/wiki/android/pixel-modem): from the full OTA image of each in-scope Pixel, one Pixel and build at a time, and from the newer files Google's carrier settings update service names for a build.
 
 ## Feeds
 

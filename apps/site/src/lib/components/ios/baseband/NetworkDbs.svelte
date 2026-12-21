@@ -31,13 +31,12 @@
 </script>
 
 <fieldset class="hgroup" id="networks">
-  <legend>Network databases</legend>
+  <legend>Network Databases</legend>
   {#each scans as d (fileKey(d))}
-    <h3>Where 5G looks, by country <span class="dimtext mono">{dbName(d.path)}</span></h3>
-    <p class="dimtext note">NR frequency ranges the modem scans per country. A band is named where one band holds every range.</p>
+    <h3>5G Scan Ranges <span class="dimtext mono">{dbName(d.path)}</span></h3>
     <div class="hscroll">
       <table class="grid">
-        <thead><tr><th>Country</th><th>Band</th><th>Range (MHz)</th><th>NR-ARFCN</th><th class="num">Key</th></tr></thead>
+        <thead><tr><th>Country</th><th>Band</th><th>Range (MHz)</th><th>NR-ARFCN</th><th class="num">Key <Confidence c="unknown" /></th></tr></thead>
         <tbody>
           {#each mergeScan(d.scan ?? []) as e, ei (ei)}
             {#each e.ranges as r, ri (ri)}
@@ -55,11 +54,10 @@
         </tbody>
       </table>
     </div>
-    <div class="rowflex dimtext"><span>Key: meaning unknown, not a band number.</span><Confidence c="unknown" /> <span>Serves</span> <Variants variants={d.variants} configs={d.configs} /></div>
+    <div class="rowflex dimtext"><span>Serves</span> <Variants variants={d.variants} configs={d.configs} /></div>
   {/each}
   {#if feats.length}
-    <h3>Features per network <Confidence c="unknown" /></h3>
-    <p class="dimtext note">plmn2features: feature id = value per network. The ids are unnamed.</p>
+    <h3>Features per Network <Confidence c="unknown" /></h3>
     <div class="hscroll">
       <table class="grid">
         <thead><tr><th>Networks</th><th>Database</th><th>Features</th></tr></thead>
@@ -85,7 +83,7 @@
     </div>
   {/if}
   {#if mdb.settings.length}
-    <h3>Modem settings</h3>
+    <h3>Modem Settings</h3>
     <div class="hscroll">
       <table class="grid">
         <thead><tr><th>Setting</th><th>Value</th><th>Serves</th></tr></thead>

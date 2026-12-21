@@ -5,7 +5,7 @@ description: "How this site reads Galaxy firmware: models found through Google P
 updated: 2026-10-07
 ---
 
-**Galaxy ingest** is how this site gets a Galaxy's [carrier packs](/wiki/samsung/carrier-pack) and [modem configurations](/wiki/samsung/galaxy-modem): from the firmware of each in-scope model, in every region Samsung sells it, as Samsung's firmware update server (FUS) serves it. FUS offers a model's current firmware only, so a Galaxy's history here begins when this site began reading it.
+*Galaxy ingest* is how this site gets a Galaxy's [carrier packs](/wiki/samsung/carrier-pack) and [modem configurations](/wiki/samsung/galaxy-modem): from the firmware of each in-scope model, in every region Samsung sells it, as Samsung's firmware update server (FUS) serves it. FUS offers a model's current firmware only, so a Galaxy's history here begins when this site began reading it.
 
 ## Feeds
 

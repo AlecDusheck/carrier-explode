@@ -105,6 +105,12 @@ const leavesOf = (b: Uint8Array): PriLeaf[] => flattenDer(b).leaves;
 const tags = (leaves: PriLeaf[]) => leaves.map((l) => l.tag);
 const vals = (leaves: PriLeaf[]) => leaves.map((l) => Array.from(l.value));
 
+const nested = (n: number) => {
+	let x: Uint8Array = B(0x04, 0x02, 0xaa, 0xbb);
+	for (let k = 0; k < n; k++) x = wrapShort(0x30, x);
+	return x;
+};
+
 describe("flattenDer: DER container mechanics", () => {
 	it("returns an empty stream for empty input", () => {
 		expect(leavesOf(new Uint8Array())).toEqual([]);
@@ -220,12 +226,6 @@ describe("flattenDer: DER container mechanics", () => {
 	});
 
 	describe("recursion depth", () => {
-		const nested = (n: number) => {
-			let x: Uint8Array = B(0x04, 0x02, 0xaa, 0xbb);
-			for (let k = 0; k < n; k++) x = wrapShort(0x30, x);
-			return x;
-		};
-
 		it("flattens through up to seven levels of constructed nesting", () => {
 			for (let n = 0; n <= 6; n++) {
 				const leaves = leavesOf(nested(n));
@@ -918,6 +918,8 @@ describe("decodePri: unidentified tags", () => {
 	});
 });
 
+const plainPlist = (b: string, p: string) => record(parsePlist(raw(b, p)));
+
 describe("cross-check against the plaintext .pri plists shipped alongside", () => {
 	const GROUND_TRUTH = [
 		{
@@ -941,8 +943,6 @@ describe("cross-check against the plaintext .pri plists shipped alongside", () =
 			binaries: ["overrides_D10_D11.der.pri", "overrides_D20_D21_D22.der.pri", "overrides_N66_N71.der.pri"],
 		},
 	];
-
-	const plainPlist = (b: string, p: string) => record(parsePlist(raw(b, p)));
 
 	it("finds a plaintext plist .pri with a Carrier Configuration Management dict", () => {
 		for (const g of GROUND_TRUTH) {
@@ -1093,9 +1093,9 @@ describe("cross-check against the plaintext .pri plists shipped alongside", () =
 	});
 });
 
-describe("the %qu[N] quoted-string family", () => {
-	const G = () => pri("carrier-cw-wi.ipcc", "global_setting_G.der.gri");
+const G = () => pri("carrier-cw-wi.ipcc", "global_setting_G.der.gri");
 
+describe("the %qu[N] quoted-string family", () => {
 	it("decodes a %qu[N] path whose value exceeds the 8-byte window as text", () => {
 		const e = defined(
 			G().efs.find((x) => x.path === "%qu[30]:dyn_cps_gri.lte_regulatory_info.na_table[0][1]"),
@@ -1369,12 +1369,14 @@ describe("decodePri: legacy NV values", () => {
 	});
 });
 
+const fx = (name: string) => {
+	const bytes = new Uint8Array(readFileSync(join(here, "fixtures", name)));
+	return decodePri(bytes, name.endsWith(".der.gri") ? "der.gri" : "der.pri");
+};
+
+const V = (carrier: string) => fx(`pri/${carrier}.der.pri`);
+
 describe("iOS 27.0 fixtures", () => {
-	const fx = (name: string) => {
-		const bytes = new Uint8Array(readFileSync(join(here, "fixtures", name)));
-		return decodePri(bytes, name.endsWith(".der.gri") ? "der.gri" : "der.pri");
-	};
-	const V = (carrier: string) => fx(`pri/${carrier}.der.pri`);
 	const PRI = ["altice", "chinatelecom", "crosswireless", "docomo", "ktf", "unitedwireless", "lebara"];
 
 	it("decodes every .der.pri with a MAVZ schema, a 35-item NV list and a revision matching NV 62005", () => {

@@ -1,10 +1,13 @@
 import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { updateConfig, updateFiles, updateRequest } from "../src/pixel/update-service.ts";
 
 /** Google's answer for rango on CP3A. */
-const ANSWER = new Uint8Array(readFileSync(new URL("./fixtures/pixel-ota-rango-cp3a.bin", import.meta.url)));
+const ANSWER = new Uint8Array(
+	readFileSync(join(import.meta.dirname, "fixtures", "pixel-ota-rango-cp3a.bin")),
+);
 const hex = (b: Uint8Array): string => Buffer.from(b).toString("hex");
 
 describe("the update service", () => {
@@ -43,17 +46,8 @@ describe("the update service", () => {
 		]);
 	});
 
-	it("lists nothing when the answer has no update_config, and refuses a file off gstatic", () => {
+	it("lists nothing when the answer has no update_config", () => {
 		expect(updateFiles(new Map([["is_pixel", "prod"]]), "rango")).toEqual([]);
-		expect(() =>
-			updateFiles(
-				new Map([
-					["carrier_settings_url", "https://evil.example/%2$s-%3$d.pb"],
-					["x_us", "1"],
-				]),
-				"rango",
-			),
-		).toThrow(/not on/);
 	});
 
 	it("fills an older train's positional template with the Pixel's product name, as String.format does", () => {

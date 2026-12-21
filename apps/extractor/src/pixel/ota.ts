@@ -37,7 +37,7 @@ export async function checkPixelOta(env: Env): Promise<PipelineParams<"pixel-ota
 	);
 	if (!wanted.length) return null;
 	const answers = await mapLimit("update service", wanted, env.FEED_CONCURRENCY.pixelOta, (a) =>
-		askUpdates(a.device, a.train),
+		askUpdates(env.ENDPOINTS.pixelUpdateService, a.device, a.train),
 	);
 	const snapshot = new TextEncoder().encode(JSON.stringify({ answers } satisfies PixelOtaSnapshot));
 	const sha1 = sha1Hex(snapshot);

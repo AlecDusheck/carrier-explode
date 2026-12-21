@@ -5,7 +5,7 @@ description: "The global_setting files in the Default bundle - regional baseband
 updated: 2026-10-02
 ---
 
-A **.der.gri** file is a set of baseband settings that does not belong to a carrier. They are only found in the [Default bundle](/wiki/ios/default-bundle), as `global_setting_B.der.gri` to `global_setting_L.der.gri`. GRI is to PRI what "global" is to "carrier": the header says `GRI Revision` where a [.der.pri](/wiki/ios/der-pri) says `PRI Revision`. The container format is the same.
+A *.der.gri* file is a set of baseband settings that does not belong to a carrier. They are only found in the [Default bundle](/wiki/ios/default-bundle), as `global_setting_B.der.gri` to `global_setting_L.der.gri`. GRI is to PRI what "global" is to "carrier": the header says `GRI Revision` where a [.der.pri](/wiki/ios/der-pri) says `PRI Revision`. The container format is the same.
 
 ## Files
 

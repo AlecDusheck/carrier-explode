@@ -10,7 +10,7 @@ await build({
 	outfile: here("./dist/main.mjs"),
 	bundle: true,
 	platform: "node",
-	target: "node22",
+	target: "node26",
 	format: "esm",
 	sourcemap: "linked",
 	legalComments: "none",

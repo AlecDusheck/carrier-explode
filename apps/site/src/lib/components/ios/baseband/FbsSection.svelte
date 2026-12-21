@@ -32,15 +32,15 @@
 {/snippet}
 
 <fieldset class="hgroup" id="fbs">
-  <legend>Fake base station detection</legend>
+  <legend>Fake Base Station Detection</legend>
   {#each groups as g, gi (gi)}
     {@const cfg = g.config}
     {#if groups.length > 1}<div class="rowflex"><span class="dimtext">Serves</span> <Variants variants={g.variants} configs={g.configs} /></div>{/if}
-    <p class="note">{#if cfg.allNetworks}On for all networks.{:else if cfg.plmns.length}On for {cfg.plmns.join(", ")}.{:else}The files do not say which networks it runs on.{/if}</p>
+    <p class="note">{#if cfg.allNetworks}On for all networks.{:else if cfg.plmns.length}On for {cfg.plmns.join(", ")}.{:else}Networks unknown.{/if}</p>
     {#if cfg.custom}{@render fields(cfg.custom, false)}{/if}
     {#each [...cfg.rats, ...cfg.other] as l (l.key)}{@render fields(l, true)}{/each}
     <details class="more">
-      <summary>Raw text</summary>
+      <summary>Raw Text</summary>
       {#each g.files as f (f.path)}
         <div class="mono dimtext">{f.path}</div>
         <pre class="code">{f.text}</pre>

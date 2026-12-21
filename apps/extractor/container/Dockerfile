@@ -2,8 +2,8 @@
 # The image both container classes run. Context: the repository root (wrangler.jsonc image_build_context).
 # The final stage holds only Node, the bundle and apfs-extract: disk is the tight resource.
 
-ARG NODE_VERSION=22
-ARG GO_VERSION=1.26
+ARG NODE_VERSION=26
+ARG GO_VERSION=1.27
 
 # apfs-extract reads APFS images without FUSE or mounts (containers allow neither). cgo for go-apfs's lzfse, linked static.
 # Built natively and cross-compiled to amd64: Go under QEMU emulation panics on arm64 build machines.
@@ -21,9 +21,9 @@ RUN CC="$([ "$(dpkg --print-architecture)" = amd64 ] && echo gcc || echo x86_64-
 
 # Only the extractor and the workspace packages it depends on: the install is filtered to them, from the one lockfile.
 FROM --platform=linux/amd64 node:${NODE_VERSION}-slim AS bundle
-# Corepack takes pnpm's version from the root package.json.
+# Corepack takes pnpm's version from the root package.json. Node images don't ship it.
 WORKDIR /repo
-RUN corepack enable
+RUN npm install -g corepack@0.37.0 && corepack enable
 COPY pnpm-workspace.yaml pnpm-lock.yaml package.json ./
 COPY packages packages
 COPY apps/extractor apps/extractor

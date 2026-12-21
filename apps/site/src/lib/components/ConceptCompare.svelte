@@ -43,7 +43,7 @@
 </script>
 
 <div class="filters">
-  <label class="lbl"><input type="checkbox" name="same" bind:checked={showSame} /> Show settings that match</label>
+  <label class="lbl"><input type="checkbox" name="same" bind:checked={showSame} /> Show matching</label>
 </div>
 {#each groups as g (g.name)}
   <fieldset class="hgroup">
@@ -58,11 +58,11 @@
   </fieldset>
 {/if}
 {#if !groups.length && !apns.length}
-  <p class="note"><b>No difference</b> in any setting both can express.</p>
+  <p class="note"><b>No difference.</b></p>
 {/if}
 {#if unshared.length}
   <details class="more">
-    <summary>Settings only one side can express ({unshared.length})</summary>
+    <summary>One Side Only ({unshared.length})</summary>
     <DiffRows rows={unshared} head="Setting" {left} {right} />
   </details>
 {/if}

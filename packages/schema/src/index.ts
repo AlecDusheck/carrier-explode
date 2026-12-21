@@ -73,6 +73,7 @@ export {
 	type VersionLookup,
 } from "./timeline.ts";
 export { releaseChanges, type ReleaseChange, type ShippedCopy } from "./release-changes.ts";
+export { comparedWith, generalBuild, iosBuildLines, previousRelease, type ReleaseDevices } from "./builds.ts";
 export {
 	BASE_SOURCES,
 	baseSource,

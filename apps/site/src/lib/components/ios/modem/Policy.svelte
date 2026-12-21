@@ -41,7 +41,6 @@
         <p class="dimtext">Binary content.</p>
       {/if}
     {:else}
-      <p class="dimtext note">Plaintext EFS files the package writes. A repeated path has one copy per platform or config.</p>
       <div class="hscroll">
         <table class="grid files">
           <thead><tr><th>Path</th><th>From</th><th>Serves</th></tr></thead>

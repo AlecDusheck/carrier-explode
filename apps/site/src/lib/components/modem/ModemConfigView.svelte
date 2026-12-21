@@ -29,7 +29,6 @@
 {#if head.selection.length}
   <fieldset class="hgroup">
     <legend>Selected by ({selectionRows(head.selection.map(simRule)).length})</legend>
-    <p class="dimtext note">The SIMs the modem loads this configuration for.</p>
     <SelectionTable rules={head.selection.map(simRule)} />
   </fieldset>
 {/if}
@@ -52,7 +51,7 @@
   {#if matched}
     {#key JSON.stringify([ref, filter, section])}<ModemItems {ref} {filter} {section} {sections} />{/key}
   {:else}
-    <p class="dimtext note">No settings{filter ? " match" : head.unplaced.length ? " decoded" : " in this configuration"}.</p>
+    <p class="dimtext note">No settings{filter ? " match" : head.unplaced.length ? " decoded" : ""}.</p>
   {/if}
 </fieldset>
 

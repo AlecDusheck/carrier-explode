@@ -71,11 +71,10 @@
   </div>
 
   {#if folded.length}
-    {@const reasons = [...new Set(folded.map((x) => x.why))]}
     <details class="more">
-      <summary>Routine changes ({folded.length} files): {reasons.map((r) => ROUTINE_LABEL[r]).join(", ")}</summary>
+      <summary>Routine Changes ({folded.length} files)</summary>
       <table class="grid">
-        <thead><tr><th>File</th><th>Kind</th><th>Why it is routine</th></tr></thead>
+        <thead><tr><th>File</th><th>Kind</th><th>Reason</th></tr></thead>
         <tbody>
           {#each folded as { f, why } (f.path)}
             <tr>
@@ -129,11 +128,11 @@
           {#if !whole}<p class="dimtext after">{rows.length} of {f.rows.length} rows match.</p>{/if}
           {#if f.truncated}
             <p class="dimtext after">
-              First {f.rows.length} of {total(f.counts)} rows{#if diff.files.length > 1}; <a href={narrowHref(f.path)}>narrow to this file</a> for more{/if}.
+              First {f.rows.length} of {total(f.counts)} rows.
             </p>
           {/if}
         {:else if f.kind === "changed"}
-          <span class="dimtext">Bytes differ; no decoded difference.</span>
+          <span class="dimtext">No decoded difference.</span>
         {:else}
           <span class="dimtext">Only in {f.kind === "added" ? right : left}.</span>
         {/if}
@@ -141,7 +140,7 @@
     </fieldset>
   {:else}
     <!-- With routine files folded above, their summary already says what changed. -->
-    {#if q}<p class="dimtext">Nothing matches the filter.</p>{:else if !folded.length}<p class="dimtext">Nothing to show.</p>{/if}
+    {#if q}<p class="dimtext">No match.</p>{:else if !folded.length}<p class="dimtext">Nothing to show.</p>{/if}
   {/each}
 {:else}
   <p class="dimtext">Identical.</p>

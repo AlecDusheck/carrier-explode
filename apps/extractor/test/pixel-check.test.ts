@@ -7,13 +7,13 @@ const row = (device: string, label: string, build: string): string =>
 	`<tr id="${device}${build}"><td>${label}</td><td><a href="https://dl.google.com/dl/android/aosp/${device}-ota-${build}-0000.zip">Link</a></td><td>00</td></tr>`;
 
 const PAGE = `
-<h2 id="tokay" data-text='"tokay" for Pixel 9' tabindex="-1">"tokay" for Pixel 9</h2>
+<h2 id="tokay" data-text="&quot;tokay&quot; for Pixel 9" tabindex="-1">"tokay" for Pixel 9</h2>
 <table>${row("tokay", "17.0.0 (CP2A.260805.005, Aug 2026)", "cp2a.260805.005")}
 ${row("tokay", "17.0.0 (CP2A.260805.005.A1, Aug 2026, AT&amp;T)", "cp2a.260805.005.a1")}
 ${row("tokay", "17.0.0 (CP3A.260905.009, Sep 2026)", "cp3a.260905.009")}</table>
-<h2 id="oriole" data-text='"oriole" for Pixel 6' tabindex="-1">"oriole" for Pixel 6</h2>
+<h2 id="oriole" data-text="&quot;oriole&quot; for Pixel 6" tabindex="-1">"oriole" for Pixel 6</h2>
 <table>${row("oriole", "17.0.0 (CP3A.260905.009, Sep 2026)", "cp3a.260905.009")}</table>
-<h2 id="sailfish" data-text='"sailfish" for Pixel' tabindex="-1">"sailfish" for Pixel</h2>
+<h2 id="sailfish" data-text="&quot;sailfish&quot; for Pixel" tabindex="-1">"sailfish" for Pixel</h2>
 <table>${row("sailfish", "9.0.0 (PQ3A.190801.002, Aug 2019)", "pq3a.190801.002")}
 ${row("sailfish", "10.0.0 (QP1A.191005.007.A3, Dec 2019)", "qp1a.191005.007.a3")}</table>`;
 

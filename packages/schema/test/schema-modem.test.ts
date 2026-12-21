@@ -97,6 +97,8 @@ const efs = (attr: number, path: string, data: number[]): number[] => {
 	return mcfgItem(2, attr, [...u16(1), ...u16(p.length), ...p, ...u16(2), ...u16(data.length), ...data]);
 };
 
+const banner = (text: string): number[] => nv(0x19, 71, [7, ...new TextEncoder().encode(text), 0]);
+
 describe("qualcommConfig", () => {
 	const files = pixelFiles(
 		fixture("decode-qualcomm", "pixel5a/dcm-cut.mbn"),
@@ -214,7 +216,6 @@ describe("qualcommConfig", () => {
 	});
 
 	describe("a Galaxy image: GID1 branches, a 0x40 file, MDB combinations and a replaced write", () => {
-		const banner = (text: string): number[] => nv(0x19, 71, [7, ...new TextEncoder().encode(text), 0]);
 		const gid1 = (text: string): number[] => {
 			const t = [...new TextEncoder().encode(text), 0];
 			return [1, ...u16(2), ...u16(10), 2, ...u16(t.length), ...t];
@@ -470,6 +471,8 @@ function pb(fields: readonly (readonly [number, number | string | Uint8Array])[]
 const nameHash = (name: string): number => crc32(new TextEncoder().encode(name));
 const hexBytes = (hex: string): Uint8Array => Uint8Array.from(hex.match(/../g) ?? [], (h) => parseInt(h, 16));
 
+const hex = (name: string): string => nameHash(name).toString(16).padStart(8, "0");
+
 describe("shannonConfig", () => {
 	const plain = fixture("decode-shannon", "confseq-plain.pb");
 	const ca = fixture("decode-shannon", "confseq-clz4.bin");
@@ -646,7 +649,6 @@ describe("shannonConfig", () => {
 	});
 
 	describe("with items.json", () => {
-		const hex = (name: string): string => nameHash(name).toString(16).padStart(8, "0");
 		const item = (name: string, ...values: number[]): readonly [number, Uint8Array] => [
 			4,
 			pb([[1, nameHash(name)], ...values.map((x) => [2, pb(x === 0 ? [] : [[3, x]])] as const)]),

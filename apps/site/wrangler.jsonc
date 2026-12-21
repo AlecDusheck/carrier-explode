@@ -1,17 +1,15 @@
 {
 	"$schema": "./node_modules/wrangler/config-schema.json",
 	"name": "carrier-explode-site",
-	"main": ".svelte-kit/cloudflare/_worker.js",
 	"compatibility_date": "2025-09-01",
 	"compatibility_flags": ["nodejs_compat"],
-	// @sveltejs/adapter-cloudflare reads the build's directory from here, not from an environment.
-	"assets": { "binding": "ASSETS", "directory": ".svelte-kit/cloudflare" },
+	"assets": { "binding": "ASSETS" },
 	"observability": { "enabled": true },
 	"env": {
 		"dev": {
 			"name": "carrier-explode-site-dev",
 			"workers_dev": true,
-			"assets": { "binding": "ASSETS", "directory": ".svelte-kit/cloudflare" },
+			"assets": { "binding": "ASSETS" },
 			"r2_buckets": [{ "binding": "BUCKET", "bucket_name": "carrier-explode-ingest-dev", "remote": true }],
 			"d1_databases": [
 				{
@@ -39,8 +37,15 @@
 				// The home page's News box, newest first; empty hides it. `link` names a phrase of `text` and where it leads.
 				"NEWS": [
 					{
+						"text": "Apple has released two builds of iOS 27.2: a normal one, and a special one for the iPhone Duo. The site didn't handle this very well. Should be fixed!",
+					},
+					{
 						"text": "carrier-explode 2.0 is out with a much improved backend. We're still working on our decoders, please contribute :)",
 						"link": { "text": "contribute", "href": "https://github.com/AlecDusheck/carrier-explode" },
+					},
+					{
+						"text": "Using carrier-explode for research? I'd love to collaborate, send me an email.",
+						"link": { "text": "send me an email", "href": "mailto:alec@simplyalec.com" },
 					},
 				],
 			},
@@ -56,7 +61,7 @@
 			// www is a zone Redirect Rule to the apex, so it never reaches this worker.
 			"routes": [{ "pattern": "carrierexplode.com", "custom_domain": true }],
 			"workers_dev": false,
-			"assets": { "binding": "ASSETS", "directory": ".svelte-kit/cloudflare" },
+			"assets": { "binding": "ASSETS" },
 			"r2_buckets": [{ "binding": "BUCKET", "bucket_name": "carrier-explode-ingest" }],
 			// Read through one session per request, so reads go to the nearest replica and stay in order within the request.
 			"d1_databases": [
@@ -92,8 +97,15 @@
 				"API_ORIGIN": "https://api.carrierexplode.com",
 				"NEWS": [
 					{
+						"text": "Apple has released two builds of iOS 27.2: a normal one, and a special one for the iPhone Duo. The site didn't handle this very well. Should be fixed!",
+					},
+					{
 						"text": "carrier-explode 2.0 is out with a much improved backend. We're still working on our decoders, please contribute :)",
 						"link": { "text": "contribute", "href": "https://github.com/AlecDusheck/carrier-explode" },
+					},
+					{
+						"text": "Using carrier-explode for research? I'd love to collaborate, send me an email.",
+						"link": { "text": "send me an email", "href": "mailto:alec@simplyalec.com" },
 					},
 				],
 			},

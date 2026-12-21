@@ -11,7 +11,7 @@ updated: 2026-10-02
   import SettingTable from "#lib/components/wiki/SettingTable.svelte";
 </script>
 
-**carrier.plist** is the main settings file of a [carrier bundle](/wiki/ios/carrier-bundle). The [Apple Wiki page](https://theapplewiki.com/wiki/Carrier.plist) documents it as of iOS 3 and 4. This page covers the current bundles: the newest copy of each of the <Setting path="CarrierName" show="scanned" /> carrier bundles this site holds. Numbers in tables marked _live_ are read from those bundles when the page is loaded; the rest were counted in October 2026, when the bundles used 318 different top-level keys.
+*carrier.plist* is the main settings file of a [carrier bundle](/wiki/ios/carrier-bundle). The [Apple Wiki page](https://theapplewiki.com/wiki/Carrier.plist) documents it as of iOS 3 and 4. This page covers the current bundles: the newest copy of each of the <Setting path="CarrierName" show="scanned" /> carrier bundles this site holds. Numbers in tables marked _live_ are read from those bundles when the page is loaded; the rest were counted in October 2026, when the bundles used 318 different top-level keys.
 
 Per-phone `overrides_*.plist` files and MVNO configurations use the same keys; see [Bundle Selection](/wiki/ios/bundle-selection).
 

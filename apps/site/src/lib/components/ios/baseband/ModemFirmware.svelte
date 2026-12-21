@@ -24,16 +24,16 @@
           <tr><td class="k">Chip ID</td><td class="mono">{s.package.chipId}</td></tr>
         {/if}
         <tr><td class="k">Size</td><td>{humanBytes(modem.package.size)}</td></tr>
+        {#if caps?.carrierConfigIn === "bundle"}
+          <tr><td class="k">Carrier config</td><td>bundles' <span class="mono">.der.pri</span>, <span class="mono">.der.gri</span></td></tr>
+          <tr>
+            <td class="k">Band tables</td>
+            <td>{#if defaultBundle}<a class="mono" href={link(defaultBundle + "/files/global_setting_G.der.gri")}>global_setting_G.der.gri</a>{:else}<span class="mono">global_setting_G.der.gri</span>{/if}</td>
+          </tr>
+        {:else if !caps?.plaintextDefaults}
+          <tr><td class="k">Carrier config</td><td>bundles' <span class="mono">.der.pri</span></td></tr>
+        {/if}
       </tbody>
     </table>
   </div>
-  {#if caps?.carrierConfigIn === "bundle"}
-    <p class="prose">
-      No carrier config in the package: it all comes from the bundles' <span class="mono">.der.pri</span> and
-      <span class="mono">.der.gri</span> files. Regional band tables are in Default.bundle's
-      {#if defaultBundle}<a class="mono" href={link(defaultBundle + "/files/global_setting_G.der.gri")}>global_setting_G.der.gri</a>{:else}<span class="mono">global_setting_G.der.gri</span>{/if}.
-    </p>
-  {:else if !caps?.plaintextDefaults}
-    <p class="prose">No plaintext config in the package: carrier settings come from the bundles' <span class="mono">.der.pri</span> files.</p>
-  {/if}
 </fieldset>

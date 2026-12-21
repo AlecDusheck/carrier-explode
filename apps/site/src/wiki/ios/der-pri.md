@@ -5,7 +5,7 @@ description: "Baseband override files in iOS carrier bundles: what they hold, th
 updated: 2026-10-02
 ---
 
-A **.der.pri** file is a set of modem settings shipped inside a [carrier bundle](/wiki/ios/carrier-bundle), one per group of phones (`overrides_D93_D94_D47_D48.der.pri`). iOS does not read it. CommCenter sends the whole file to the baseband, which applies it on top of its own defaults for that carrier.
+A *.der.pri* file is a set of modem settings shipped inside a [carrier bundle](/wiki/ios/carrier-bundle), one per group of phones (`overrides_D93_D94_D47_D48.der.pri`). iOS does not read it. CommCenter sends the whole file to the baseband, which applies it on top of its own defaults for that carrier.
 
 PRI is Qualcomm's name for a carrier's configuration: a set of NV items and EFS files. `.der` is because the file is wrapped in ASN.1 DER.
 

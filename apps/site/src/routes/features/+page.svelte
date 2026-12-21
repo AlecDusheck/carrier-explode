@@ -130,7 +130,7 @@
         <MatrixCanvas rows={shown} {rules} {columns} {reqs} picked={picked.length} onpick={(s) => (open = s)} {featureHref} />
         {#if opened}<CarrierTree scored={opened} {rules} {reqs} onclose={() => (open = null)} />{/if}
         {#if !shown.length}
-          <p class="banner empty">No carrier{find ? " found" : ""} has every required feature. Allow a miss, require less{find ? ", or clear the search" : ""}.</p>
+          <p class="banner empty">No carrier{find ? " found" : ""} has every required feature.</p>
         {/if}
       </div>
       <div class="statusbar">

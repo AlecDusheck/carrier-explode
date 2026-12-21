@@ -3,7 +3,6 @@
   import { OTHER_RULES } from "#lib/android/naming.ts";
   import { link } from "#lib/format.ts";
   import { repeated } from "#lib/names.ts";
-  import { PLATFORM_NAMES } from "#lib/platforms.ts";
   import Pane from "#lib/components/Pane.svelte";
   import RuleRows from "#lib/components/RuleRows.svelte";
   import SourceIcon from "#lib/components/SourceIcon.svelte";
@@ -27,7 +26,6 @@
     {@const carriers = await getCountryCarriers({ platform: params.platform, iso: params.iso })}
     {@const rules = await getRuleSources({ platform: params.platform, iso: params.iso })}
     {@const twins = repeated(carriers, (c) => c.brand)}
-    <p class="dimtext note">{PLATFORM_NAMES[params.platform]} ships no country settings: these are its carriers in {name}.</p>
     <table class="grid">
       <thead><tr><th>Carrier</th></tr></thead>
       <tbody>

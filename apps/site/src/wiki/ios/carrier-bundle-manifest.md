@@ -10,7 +10,7 @@ updated: 2026-10-02
   import Manifest from "#lib/components/wiki/Manifest.svelte";
 </script>
 
-The **carrier bundle manifest** is a property list Apple serves at:
+The *carrier bundle manifest* is a property list Apple serves at:
 
 ```
 https://itunes.apple.com/WebObjects/MZStore.woa/wa/com.apple.jingle.appserver.client.MZITunesClientCheck/version

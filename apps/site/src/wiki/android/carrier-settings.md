@@ -5,7 +5,7 @@ description: "The etc/CarrierSettings directory in every Pixel build: its .pb fi
 updated: 2026-10-04
 ---
 
-**CarrierSettings** is the directory of carrier settings in every Pixel build: `etc/CarrierSettings` in the product partition, or `/system/product/etc/CarrierSettings` in the system partition on the first two Pixel generations with Android 10 and 11, which had no product partition. Android 9 builds have no such directory.
+*CarrierSettings* is the directory of carrier settings in every Pixel build: `etc/CarrierSettings` in the product partition, or `/system/product/etc/CarrierSettings` in the system partition on the first two Pixel generations with Android 10 and 11, which had no product partition. Android 9 builds have no such directory.
 
 Every file in it is a protocol buffer. The format is Google's; its two protos, and a tool that builds the same files from AOSP's XML configs, are public in AOSP as [`platform/tools/carrier_settings`](https://android.googlesource.com/platform/tools/carrier_settings/).
 

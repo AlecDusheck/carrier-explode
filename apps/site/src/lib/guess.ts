@@ -17,6 +17,8 @@ export interface VisitorGuess {
 	readonly platform: Platform;
 	/** A device's name (`Galaxy S25 (SM-S931B)`, `iPhone 18 Pro Max (US)`), as variants and phone rows carry it. */
 	readonly phone: string | null;
+	/** The browser named the phone; it is not a stand-in for the platform. */
+	readonly phoneNamed: boolean;
 	/** ISO code (`us`), as rows, phone variants and the feed name countries. */
 	readonly country: string | null;
 	/** A carrier's name as lists show it (`AT&T`). */
@@ -30,8 +32,8 @@ export interface VisitorGuess {
 /** A platform's carrier source as its list shows it. */
 type Listed = Pick<ListEntry, "key" | "name" | "brand" | "carrier">;
 
-/** A phone with feature states. `covered`: as the features pages judge it. */
-type StatedPhone = Pick<FeaturePhone, "code" | "name" | "covered">;
+/** A phone with feature states. `standIn`: as the features pages judge it. */
+type StatedPhone = Pick<FeaturePhone, "code" | "name" | "standIn">;
 
 /** What a guess is made from: the request, the browser's report, and the guessed platform's lists in the site's order. */
 export interface GuessInput {
@@ -51,13 +53,21 @@ export interface GuessInput {
 /** A desktop is shown what the menu leads it to. */
 export const guessPlatform = (d: Device): Platform => d.platform ?? PLATFORM_ORDER[0];
 
-/** The phone the browser names (a Galaxy by its model number, a Pixel by its name); else, of the platform's newest covered phone, the variant made for the country. */
-function guessPhone({ device, country, phones, models }: GuessInput): string | null {
+/** The phone the browser names (a Galaxy by its model number, a Pixel by its name); else, of the platform's newest stand-in phone, the variant made for the country. */
+function guessPhone({
+	device,
+	country,
+	phones,
+	models,
+}: GuessInput): Pick<VisitorGuess, "phone" | "phoneNamed"> {
 	const own = phones.find((p) => p.code === device.model || p.name === device.model);
-	if (own) return own.name;
-	const newest = phones.find((p) => p.covered);
+	if (own) return { phone: own.name, phoneNamed: true };
+	const newest = phones.find((p) => p.standIn);
 	const model = models.find((m) => m.variants.some((v) => v.code === newest?.code));
-	return (model && openingVariant(model, country)?.name) ?? newest?.name ?? null;
+	return {
+		phone: (model && openingVariant(model, country)?.name) ?? newest?.name ?? null,
+		phoneNamed: false,
+	};
 }
 
 /** A carrier's main bundle: the one its carrier is named after (ATT_US, not ATT_NR_US), else its first. */
@@ -80,7 +90,7 @@ export function bestGuess(input: GuessInput): VisitorGuess {
 	const bundle = onNetwork ?? firstOf(local) ?? firstOf(fallback);
 	return {
 		platform: guessPlatform(input.device),
-		phone: guessPhone(input),
+		...guessPhone(input),
 		country,
 		carrier: bundle?.brand ?? null,
 		bundle: bundle?.key ?? null,
@@ -88,6 +98,6 @@ export function bestGuess(input: GuessInput): VisitorGuess {
 	};
 }
 
-/** The guessed phone among a picker's phones. */
-export const guessedVariant = (models: readonly ModelChoice[], g: VisitorGuess): PhoneVariant | undefined =>
-	models.flatMap((m) => m.variants).find((v) => v.name === g.phone);
+/** The phone the browser named among a picker's phones; a stand-in is none of them, so it never picks a line. */
+export const namedVariant = (models: readonly ModelChoice[], g: VisitorGuess): PhoneVariant | undefined =>
+	g.phoneNamed ? models.flatMap((m) => m.variants).find((v) => v.name === g.phone) : undefined;

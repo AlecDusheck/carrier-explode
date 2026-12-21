@@ -7,7 +7,5 @@
   let { rules, list }: { rules: readonly SelectionRule[]; list: Pick<CarrierListView, "version" | "total"> | null } = $props();
 </script>
 
-<p class="dimtext note">
-  {#if list}{rules.length} of {list.total} rules in carrier_list.pb{list.version ? ` version ${list.version}` : ""}.{:else}From the newest build's carrier_list.pb.{/if}
-</p>
+{#if list}<p class="dimtext note">{rules.length} of {list.total} rules{list.version ? `, version ${list.version}` : ""}</p>{/if}
 {#if rules.length}<SelectionTable {rules} />{/if}

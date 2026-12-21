@@ -47,9 +47,7 @@
       <legend>{g.title} <span class="mono dimtext">{g.file}</span></legend>
       {@render values(g.file, g.values)}
     {:else}
-      <legend title="Not a pack file: the firmware's IMS service, its entry for the operator the pack's SIM rules match">
-        System IMS, matched by SIM rules <span class="mono dimtext">{g.mno}</span>
-      </legend>
+      <legend title="From the firmware, not the pack">System IMS <span class="mono dimtext">{g.mno}</span></legend>
       {#each g.files as f (f.file)}
         <p class="mono dimtext">{f.file}</p>
         {@render values(f.file, f.values)}

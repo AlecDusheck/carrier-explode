@@ -22,7 +22,7 @@
 <Pane awaiting={{ kind: "diff", name: at.version }}>
   {@const c = await changes({ ...verArgs(at), ...(against ? { against } : {}) })}
   {#if !c.a}
-    <p class="dimtext">Nothing older to compare against.</p>
+    <p class="dimtext">No earlier version.</p>
   {:else}
     {@render diff(c)}
   {/if}

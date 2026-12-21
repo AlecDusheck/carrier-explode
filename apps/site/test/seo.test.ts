@@ -126,6 +126,11 @@ const CASES: Array<[RouteId, Parameters<typeof seo>[1]]> = [
 	],
 ];
 
+const attTitle = (id: Parameters<typeof seo>[0], params: Parameters<typeof seo>[1]) =>
+	seo(id, params, ATT).title;
+
+const first = (label: string): PageNames => ({ ...NONE, release: { label, compared: false } });
+
 describe("seo", () => {
 	it("gives every route a title and a description that survive a search result", () => {
 		for (const [id, params] of CASES) {
@@ -140,26 +145,27 @@ describe("seo", () => {
 
 	it("titles a bundle with its file name and the brand people search for", () => {
 		const p = { kind: "carriers", platform: "ios", name: "ATT_US", version: "72.0" } as const;
-		const title = (id: Parameters<typeof seo>[0], params: Parameters<typeof seo>[1]) =>
-			seo(id, params, ATT).title;
 		for (const t of ["ATT_US", "AT&T", "United States"])
 			expect(
-				title("/[platform=platform]/[kind=kind]/[name]/[[line=line]]", {
+				attTitle("/[platform=platform]/[kind=kind]/[name]/[[line=line]]", {
 					kind: "carriers",
 					platform: "ios",
 					name: "ATT_US",
 				}),
 			).toContain(t);
 		for (const t of ["ATT_US", "72.0", "AT&T"])
-			expect(title("/[platform=platform]/[kind=kind]/[name]/[[line=line]]/[version=version]", p)).toContain(
-				t,
-			);
+			expect(
+				attTitle("/[platform=platform]/[kind=kind]/[name]/[[line=line]]/[version=version]", p),
+			).toContain(t);
 		expect(
-			title("/[platform=platform]/[kind=kind]/[name]/[[line=line]]/[version=version]/[tab=tab]/[...path]", {
-				...p,
-				tab: "files",
-				path: "carrier.plist",
-			}),
+			attTitle(
+				"/[platform=platform]/[kind=kind]/[name]/[[line=line]]/[version=version]/[tab=tab]/[...path]",
+				{
+					...p,
+					tab: "files",
+					path: "carrier.plist",
+				},
+			),
 		).toMatch(/^carrier\.plist .*ATT_US/);
 		for (const t of ["UnitedStates", "United States"])
 			expect(
@@ -265,7 +271,6 @@ describe("seo", () => {
 
 	it("titles the oldest build held by its modems: its page lists no source changes", () => {
 		const BUILD = "/[platform=platform]/builds/[build]";
-		const first = (label: string): PageNames => ({ ...NONE, release: { label, compared: false } });
 		const ios = seo(BUILD, { platform: "ios", build: "24B5099f" }, first("iOS 27.2 beta 3"));
 		expect(ios.title).toBe("iOS 27.2 beta 3 (24B5099f) modem packages");
 		expect(ios.description).not.toMatch(/bundle/);

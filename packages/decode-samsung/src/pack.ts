@@ -29,6 +29,13 @@ export function packOmc(files: ReadonlyMap<string, Uint8Array>, ims: ImsOperator
 	return packFiles(new Map([...files, [PACK_FILES.ims, new TextEncoder().encode(JSON.stringify(ims))]]));
 }
 
+/** A pack file as text: the IMS operator is our own JSON, which may be `null`, so only conf/'s go through decodeOmcText. */
+export function packFileText(path: string, bytes: Uint8Array): string {
+	return path === PACK_FILES.ims
+		? new TextDecoder("utf-8", { fatal: true, ignoreBOM: false }).decode(bytes)
+		: decodeOmcText(bytes);
+}
+
 export interface Pack {
 	/** Every file, by its path under conf/, and PACK_FILES.ims. */
 	readonly files: ReadonlyMap<string, Uint8Array>;

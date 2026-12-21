@@ -5,7 +5,7 @@ description: "The plaintext .pri files in older carrier bundles - CDMA-era baseb
 updated: 2026-10-02
 ---
 
-A **.pri** file is a set of baseband settings in a [carrier bundle](/wiki/ios/carrier-bundle), written as a plain XML property list. It is the older form of [.der.pri](/wiki/ios/der-pri) and is found in bundles for carriers that ran, or still run, CDMA, mostly in the US.
+A *.pri* file is a set of baseband settings in a [carrier bundle](/wiki/ios/carrier-bundle), written as a plain XML property list. It is the older form of [.der.pri](/wiki/ios/der-pri) and is found in bundles for carriers that ran, or still run, CDMA, mostly in the US.
 
 PRI is Qualcomm's name for a carrier's configuration: NV items and EFS files to load into the modem. The phones that use these files all have Qualcomm modems.
 

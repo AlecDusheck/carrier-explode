@@ -5,6 +5,7 @@
 
 export { isBigInt, isBlob, isDate, isJsonDict, isUid, mergeSettings, type PlistDict } from "./plist.ts";
 export { type CertInfo } from "./der.ts";
+export { unionPlists } from "./plist-union.ts";
 export {
 	type BundleFile,
 	type BundleInfo,
@@ -107,7 +108,6 @@ export {
 	buildMccMnc,
 	buildWatchRoutes,
 	type BundleRef,
-	MANIFEST_URL,
 	type ManifestTables,
 	manifestTables,
 	parseManifest,

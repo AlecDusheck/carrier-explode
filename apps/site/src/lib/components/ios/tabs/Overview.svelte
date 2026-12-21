@@ -38,7 +38,7 @@
         {#if typeof carrier?.CarrierName === "string"}
           <tr>
             <td class="k">On the {PLATFORM_DEVICES[at.ref.platform]}</td>
-            <td>{carrier.CarrierName} {bundle.entry.version} <span class="dimtext">in Settings › General › About › Carrier</span></td>
+            <td>{carrier.CarrierName} {bundle.entry.version}</td>
           </tr>
         {/if}
         {#if bundle.info.bundleName !== at.ref.name}<tr><td class="k">Bundle</td><td class="mono">{bundle.info.bundleName}</td></tr>{/if}
@@ -55,7 +55,7 @@
       </tbody>
     </table>
     <details class="more">
-      <summary>Digests and source</summary>
+      <summary>Digests and Source</summary>
       <table class="grid">
         <tbody>
           <tr><td class="k">Content ID</td><td class="mono">{bundle.contentId}</td></tr>
@@ -78,12 +78,9 @@
     <fieldset class="hgroup">
       <legend>Selected by ({selectionRows(rules).length})</legend>
       {#if rules.length}
-        <p class="dimtext note">
-          The SIMs Apple's manifest sends to this bundle. An MVNO rule is checked before the plain MCC-MNC entry.
-        </p>
         <SelectionTable {rules} />
       {:else}
-        <p class="dimtext note">No SIM is sent here by the manifest; another bundle's MVNO configuration or an older iOS picks it.</p>
+        <p class="dimtext note">None in the manifest.</p>
       {/if}
     </fieldset>
     <CarrierMembers {at} />

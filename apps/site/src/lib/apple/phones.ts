@@ -7,6 +7,8 @@ import {
 	type BundleFile,
 } from "@carrier-explode/decode-ios";
 import type { BoardRef } from "@carrier-explode/schema";
+import type { ListedRelease } from "@carrier-explode/db";
+import type { ReleaseOf } from "#lib/naming.ts";
 import type { Named } from "#lib/types.ts";
 
 /** A board a file's name gives, with its phone's name, or the board's own where no device record lists it. */
@@ -35,10 +37,11 @@ export function phoneList(phones: readonly Named[]): string {
 	return names.map((n, i) => (i && n.startsWith("iPhone ") ? n.slice(7) : n)).join(", ");
 }
 
-/** The release an OTA-only version is read against: the newest public one, else the newest beta while none is indexed. */
-export const readAgainst = <R extends { readonly id: string; readonly prerelease?: boolean }>(
-	newestFirst: readonly R[],
-): R | undefined => newestFirst.find((r) => !r.prerelease) ?? newestFirst[0];
+/** The release an OTA-only version is read against: the newest public build everyone gets, else the newest such beta while none is indexed. */
+export function readAgainst(newestFirst: readonly ListedRelease[]): ReleaseOf<"ios"> | undefined {
+	const general = newestFirst.filter((r): r is ReleaseOf<"ios"> => r.platform === "ios" && r.general);
+	return general.find((r) => !r.prerelease) ?? general[0];
+}
 
 export const newestNamed = (phones: readonly Named[]): string | undefined =>
 	phones.filter(isNamed).toSorted((a, b) => compareProducts(b.code, a.code))[0]?.name;

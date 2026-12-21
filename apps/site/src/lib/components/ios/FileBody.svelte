@@ -52,8 +52,7 @@
 {#if file.note}<div class="banner">{file.note}</div>{/if}
 {#if file.error}
   <div class="banner">
-    {file.error.reason === "failed" ? "Could not decode" : "Not the format its name says"}{file.error.message ? `: ${file.error.message}` : ""}; showing the raw
-    {rawWord}.
+    {file.error.reason === "failed" ? "Could not decode" : "Not the format its name says"}{file.error.message ? `: ${file.error.message}` : ""}
   </div>
 {/if}
 
@@ -70,7 +69,7 @@
   <AudioView audio={view.audio} src={raw} />
 {:else if view.type === "image"}
   <div class="banner">
-    PNG, {view.width} by {view.height} pixels{#if view.cgbi}; Apple CgBI form, converted to standard PNG when served{/if}
+    PNG, {view.width}×{view.height}{#if view.cgbi}, CgBI{/if}
   </div>
   <span class="checker matte"><img src={raw} alt={file.path} /></span>
 {:else if file.kind === "image"}

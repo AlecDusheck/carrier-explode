@@ -58,17 +58,23 @@ async function choosableLines(r: Resolved): Promise<SourceHead["lines"]> {
 	const devices = ids.flatMap((id) =>
 		id === MAIN_LINE ? [] : [known.get(id) ?? { code: id, name: id, released: "" }],
 	);
+	const imaged = new Set(r.copies.flatMap((c) => (c.kind === "release" ? [c.line] : [])));
+	const label = DEVICE_LINE_LABELS[decoderFamily(platform)];
 	const phones = await modelChoices(
 		linePlatform(platform),
 		devices,
-		DEVICE_LINE_LABELS[decoderFamily(platform)],
+		(phone) =>
+			label(
+				phone.name,
+				phone.variants.some((v) => imaged.has(v.code)),
+			),
 		platform,
 	);
 	const device = PLATFORM_DEVICES[platform];
 	const main: ModelChoice = {
 		key: MAIN_LINE,
 		name: device,
-		label: `${device} (Modern)`,
+		label: `${device} (Mainline Release)`,
 		platform,
 		variants: [{ code: MAIN_LINE, name: device, descriptor: null, countries: [] }],
 	};

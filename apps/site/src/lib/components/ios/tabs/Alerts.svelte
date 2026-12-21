@@ -12,5 +12,5 @@
 {#if row}
   <CbsCountry {row} />
 {:else}
-  <p class="dimtext note">No carrier.plist, so no cell broadcast configuration.</p>
+  <p class="dimtext note">No carrier.plist.</p>
 {/if}

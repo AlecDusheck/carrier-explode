@@ -295,8 +295,7 @@ export function scanConcept(
 			.select({ source: sources.key, value: concepts.value, defaulted: sql<null>`NULL` })
 			.from(sources)
 			.innerJoin(concepts, every(eq(concepts.source, sources.key), eq(concepts.concept, concept)))
-			.where(inGroup)
-			.orderBy(asc(sources.key));
+			.where(inGroup);
 	}
 	const at = `$."${concept}"`;
 	return db
@@ -307,8 +306,7 @@ export function scanConcept(
 		})
 		.from(phoneStates)
 		.innerJoin(sources, eq(sources.key, phoneStates.source))
-		.where(every(inGroup, eq(phoneStates.device, device)))
-		.orderBy(asc(sources.key));
+		.where(every(inGroup, eq(phoneStates.device, device)));
 }
 
 const found = {

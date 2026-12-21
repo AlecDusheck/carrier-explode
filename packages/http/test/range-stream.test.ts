@@ -46,6 +46,8 @@ async function collect(chunks: AsyncIterable<Uint8Array>): Promise<Uint8Array> {
 	return new Uint8Array(Buffer.concat(parts));
 }
 
+const fake = async (): Promise<Response> => new Response(DATA, { status: 200 });
+
 describe("streamRange", () => {
 	it("streams exactly the range, past empty chunks", async () => {
 		const s = server(0);
@@ -70,7 +72,6 @@ describe("streamRange", () => {
 	});
 
 	it("refuses a server that ignores Range", async () => {
-		const fake = async (): Promise<Response> => new Response(DATA, { status: 200 });
 		await expect(collect(streamRange("https://x/f", 0, 10, { fetch: fake }))).rejects.toThrow(/got HTTP 200/);
 	});
 });

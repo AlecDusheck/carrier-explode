@@ -26,7 +26,7 @@ export {
 	parseJsonc,
 	readIms,
 } from "./ims.ts";
-export { openOmc, type Pack, PACK_FILES, PackError, packOmc } from "./pack.ts";
+export { openOmc, type Pack, PACK_FILES, PackError, packFileText, packOmc } from "./pack.ts";
 export {
 	child,
 	childrenNamed,

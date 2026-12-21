@@ -3,9 +3,7 @@
 import { DataError } from "../errors.ts";
 import type { Scope } from "../scope.ts";
 
-/** UTF-16LE CSV: Retail Branding, Marketing Name, Device, Model. */
-export const SUPPORTED_DEVICES = "https://storage.googleapis.com/play_public/supported_devices.csv";
-
+/** The list's UTF-16LE CSV, decoded: Retail Branding, Marketing Name, Device, Model. */
 const HEADER = "Retail Branding,Marketing Name,Device,Model";
 const ROW = /^"((?:[^"]|"")*)","((?:[^"]|"")*)","((?:[^"]|"")*)","((?:[^"]|"")*)"$/;
 
@@ -32,14 +30,14 @@ function lineOf(name: string, { families, exclude }: Scope["samsung"]): Line | u
 /** Every Samsung model in `csv` (decoded) on one of the scope's lines, each region's variant its own. */
 export function galaxyPhones(csv: string, scope: Scope["samsung"]): GalaxyPhone[] {
 	const [header, ...rows] = csv.split(/\r?\n/);
-	if (header !== HEADER) throw new DataError(`${SUPPORTED_DEVICES}: header ${header ?? "missing"}`);
+	if (header !== HEADER) throw new DataError(`supported devices: header ${header ?? "missing"}`);
 	const phones = new Map<string, GalaxyPhone>();
 	for (const row of rows) {
 		if (row === "") continue;
 		const fields = ROW.exec(row)
 			?.slice(1)
 			.map((f) => f.replaceAll('""', '"'));
-		if (fields === undefined) throw new DataError(`${SUPPORTED_DEVICES}: not four quoted fields: ${row}`);
+		if (fields === undefined) throw new DataError(`supported devices: not four quoted fields: ${row}`);
 		const [brand = "", name = "", , model = ""] = fields;
 		if (brand !== "Samsung") continue;
 		const line = lineOf(name.replace(/ 5G$/, ""), scope);
